@@ -42,7 +42,7 @@ canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow
 <h1>MELON<br><span style="color:#ff706b">PATROL</span></h1>
 <p>Gather supplies, build your kit, and defend the island from hostile watermelons. The longer you survive, the rowdier the fruit gets.</p>
 <p style="font-size:12px">WASD move · Mouse look · Left click gather / attack · E interact · I inventory · 1–5 select · Shift sprint</p>
-<button id="play">START PATROL</button>
+<button id="play">START PATROL</button><p id="bootError" style="display:none;color:#ff9b91;font-size:12px"></p>
 </div></div>
 <div id="hud">
 <div id="brand">MELON <span>PATROL</span></div>
@@ -54,8 +54,28 @@ canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;text-shadow
 </div>
 <div id="inventory"><div class="panel"><h2>BACKPACK & WORKBENCH</h2><div id="items"></div><div id="craft"></div><p style="font-size:11px;color:#b9c4bd;margin-bottom:0">Press I or ESC to close. Crafted tools appear in your hotbar.</p></div></div>
 <div id="death"><div><h1>PATROL OVER</h1><p>The watermelons reclaimed the island.</p><button onclick="location.reload()">TRY AGAIN</button></div></div>
+<script>
+window.__melonStartRequested = false;
+document.getElementById('play').addEventListener('click', () => {
+  window.__melonStartRequested = true;
+});
+window.addEventListener('error', (event) => {
+  const box = document.getElementById('bootError');
+  if (box) {
+    box.style.display = 'block';
+    box.textContent = 'Game error: ' + (event.message || 'The game could not initialize.');
+  }
+});
+function melonModuleFailed() {
+  const box = document.getElementById('bootError');
+  if (box) {
+    box.style.display = 'block';
+    box.textContent = 'Could not load the 3D engine. Check your internet connection, then refresh the page.';
+  }
+}
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module">
+<script type="module" onerror="melonModuleFailed()">
 import * as THREE from 'three';
 
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ac2b8); scene.fog=new THREE.Fog(0x9ac2b8,38,105);
@@ -109,7 +129,13 @@ $('hp').style.width=player.hp+'%';
 }
 renderer.render(scene,camera)}
 loop();
-$('play').onclick=()=>{ $('start').style.display='none';renderer.domElement.requestPointerLock();say('PATROL STARTED')};
+function startGame(){
+  $('start').style.display='none';
+  if (renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();
+  say('PATROL STARTED');
+}
+$('play').onclick=startGame;
+if (window.__melonStartRequested) startGame();
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement});
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch))}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyI'&&!e.repeat)openInv();if(e.code==='KeyE')interact();if(e.code.startsWith('Digit')){let n=Number(e.code.slice(5))-1;if(n>=0&&n<5){selected=n;updateHotbar()}}if(e.code==='Escape'&&$('inventory').style.display==='flex')$('inventory').style.display='none'});
