@@ -81,7 +81,7 @@ import * as THREE from 'three';
 const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ac2b8); scene.fog=new THREE.Fog(0x9ac2b8,38,105);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,180); camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:false}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9efff,0x526342,1.45));
+const hemi=new THREE.HemisphereLight(0xd9efff,0x526342,1.45); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffe5b7,2); sun.position.set(-25,42,22); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-55; sun.shadow.camera.right=55; sun.shadow.camera.top=55; sun.shadow.camera.bottom=-55; scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true});
 const grassM=[mat(0x5e9b61),mat(0x6da968),mat(0x4d8956)], dirt=mat(0x927a55), sand=mat(0xc6b27a), bark=mat(0x76513a), leaves=[mat(0x39794c),mat(0x4e9655),mat(0x6aa45a)], stoneM=mat(0x858f8b), oreM=mat(0x4e5960), melonRed=mat(0x26934c), melonStripe=mat(0x153f2e), eyeM=mat(0x171d20), white=mat(0xf4f0d8), woodM=mat(0x9b6a3e);
