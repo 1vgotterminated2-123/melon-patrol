@@ -95,7 +95,7 @@
 </style></head>
 <body>
 <div id="start"><div class="panel"><div style="font-size:11px;color:#ffd36a;font-weight:1000;letter-spacing:.28em">A VERY LARGE ISLAND. VERY VERY LARGE.</div><h1>MELON<br><span style="color:#ff706b">PATROL</span></h1><p>Explore an endless world of changing biomes, dig into caves, and search abandoned structures for a workbench. Crafting starts when you find one.</p><p id="worldSeedLabel" class="muted" style="font-weight:900;letter-spacing:.12em">WORLD SEED: GENERATING...</p><p class="muted">WASD move · Mouse look · Hold Space to jump · Click gather / attack / place · E interact · hold a build piece to place · R rotate · I inventory · 1–9 hotbar · Shift sprint · Esc unlock mouse</p><button id="play">START PATROL</button><p id="bootError" style="display:none;color:#ff9b91"></p></div></div>
-<div id="hud"><div id="brand">MELON <span>PATROL</span></div><div id="day">DAY 1<br><small id="clock">08:00 · CLEAR SKIES</small></div><div id="bars"><div class="caption">HEALTH <span id="hpText" style="float:right;letter-spacing:0">100 / 100</span></div><div class="bar"><div id="hp" class="fill"></div></div><div class="caption">STAMINA</div><div class="bar"><div id="stam" class="fill"></div></div></div><div id="cross">+</div><div id="target"><div id="targetName"></div><div class="bar"><div id="targetFill" class="fill" style="background:#e7bd58"></div></div></div><div id="toast"></div><div id="interactPrompt"></div><div id="hint">Explore. Find a structure to unlock crafting.</div><div id="hotbar"></div><div id="help">WASD MOVE · HOLD SPACE TO JUMP · MOUSE LOOK<br>CLICK GATHER / ATTACK / PLACE · E INTERACT<br>HOLD A BUILDING PIECE TO PLACE · R ROTATE · I INVENTORY · 1–9 HOTBAR · SHIFT SPRINT<br>DRAG / CLICK TO MOVE ITEMS · RIGHT-CLICK SPLIT</div></div>
+<div id="hud"><div id="brand">MELON <span>PATROL</span></div><div id="day">DAY 1<br><small id="clock">08:00 · CLEAR SKIES</small></div><div id="bars"><div class="caption">HEALTH <span id="hpText" style="float:right;letter-spacing:0">100 / 100</span></div><div class="bar"><div id="hp" class="fill"></div></div><div class="caption">STAMINA <span id="stamText" style="float:right;letter-spacing:0">100 / 100</span></div><div class="bar"><div id="stam" class="fill"></div></div></div><div id="cross">+</div><div id="target"><div id="targetName"></div><div class="bar"><div id="targetFill" class="fill" style="background:#e7bd58"></div></div></div><div id="toast"></div><div id="interactPrompt"></div><div id="hint">Explore. Find a structure to unlock crafting.</div><div id="hotbar"></div><div id="help">WASD MOVE · HOLD SPACE TO JUMP · MOUSE LOOK<br>CLICK GATHER / ATTACK / PLACE · E INTERACT<br>HOLD A BUILDING PIECE TO PLACE · R ROTATE · I INVENTORY · 1–9 HOTBAR · SHIFT SPRINT<br>DRAG / CLICK TO MOVE ITEMS · RIGHT-CLICK SPLIT</div></div>
 <div id="inventory"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">INVENTORY</h2><button id="closeInv">CLOSE</button></div><div class="section">Inventory</div><div id="invHotbar" class="invslots"></div><div class="section">Hotbar</div><div id="items" class="invslots"></div><p class="muted">Left-click to pick up / place / swap stacks. Right-click to take or place half / one item. Drag and drop also works.</p></div></div><div id="heldStack"></div><div id="workbench"><div class="panel bench-panel"><div class="bench-header"><div><div class="bench-kicker">FIELD FABRICATION</div><h2 style="margin:2px 0">WORKBENCH</h2><p class="muted" style="margin:4px 0">Turn gathered materials into gear, tools, and shelter.</p></div><button id="closeBench">CLOSE ✕</button></div><div class="bench-tools"><div class="bench-search"><span>⌕</span><input id="craftSearch" type="search" placeholder="Search recipes..."></div><select id="craftFilter"><option value="all">All recipes</option><option value="tools">Tools & weapons</option><option value="building">Building</option><option value="utility">Utilities</option><option value="ammo">Ammunition</option></select></div><div class="bench-body"><div class="recipe-column"><div class="recipe-label"><span>RECIPES</span><span id="recipeCount">0 ITEMS</span></div><div id="craft" class="recipe-grid"></div></div><aside id="craftDetails" class="craft-details"><div class="detail-empty"><div class="detail-empty-icon">⚒</div><b>Choose a recipe</b><span>Select an item to inspect its materials and crafting details.</span></div></aside></div><div class="bench-footer"><span>TIP</span> Select a recipe to see what it takes to craft.</div></div></div>
 <div id="chestPanel"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">CHEST</h2><p class="muted">Click a chest item to take it. Click an inventory item to store it.</p></div><button id="closeChest">CLOSE</button></div><div class="section">CHEST STORAGE</div><div id="chestGrid"></div><div class="section">YOUR INVENTORY · CLICK TO DEPOSIT</div><div id="chestPlayerGrid" class="invslots"></div></div></div><div id="death"><div><h1>PATROL OVER</h1><p>The wilds got the better of you.</p><button onclick="location.reload()">TRY AGAIN</button></div></div>
 <script>window.__melonStartRequested=false;document.getElementById('play').addEventListener('click',()=>window.__melonStartRequested=true);window.addEventListener('error',e=>{let b=document.getElementById('bootError');if(b){b.style.display='block';b.textContent='Game error: '+e.message}});function melonModuleFailed(){let b=document.getElementById('bootError');if(b){b.style.display='block';b.textContent='Could not load the 3D engine. Check your connection and refresh.'}}</script>
@@ -120,7 +120,7 @@ function makeWatermelonMaterial(){
  return new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.88});
 }
 const watermelonMaterial=makeWatermelonMaterial();
-const world=new Map(),resources=[],enemies=[],pickups=[],structures=[],buildParts=[],chests=[],effects=[];const player={pos:new THREE.Vector3(0,1.7,0),hp:100,stam:100,dead:false,vy:0,onGround:true};let yaw=0,pitch=0,locked=false,keys={},selected=0,dayTime=8,day=1,spawnTimer=8,lastAttack=0,toastTimer=0,inventoryOpen=false,benchFound=false,benchOpen=false,dragSource=null,clickSlot=null,buildRotation=0,chestOpen=false,activeChest=null;
+const world=new Map(),resources=[],enemies=[],pickups=[],structures=[],buildParts=[],chests=[],effects=[];const player={pos:new THREE.Vector3(0,1.7,0),hp:100,stam:100,stamExhausted:false,dead:false,vy:0,onGround:true};let yaw=0,pitch=0,locked=false,keys={},selected=0,dayTime=8,day=1,spawnTimer=8,lastAttack=0,toastTimer=0,inventoryOpen=false,benchFound=false,benchOpen=false,dragSource=null,clickSlot=null,buildRotation=0,chestOpen=false,activeChest=null;
 const slots=Array(9).fill(null),bag=Array(27).fill(null);let cursorStack=null,cursorOrigin=null;
 slots[0]={type:'hand',name:'Hand',icon:'✊',count:1};bag[0]={type:'berry',name:'Berry',icon:'🫐',count:2};
 const STACK=64;
@@ -154,7 +154,9 @@ function smoothstep(a,b,x){let t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t
 function biomeWeights(x,z){let n=valueNoise(x+900,z-500,170),m=valueNoise(x-300,z+800,310);let desert=smoothstep(.69,.79,n),snow=1-smoothstep(.15,.25,n),forest=smoothstep(.53,.68,m),rocky=1-smoothstep(.20,.34,m);let plains=Math.max(.08,1-Math.max(desert,snow,forest,rocky));let w={plains,forest:forest*(1-desert)*(1-snow),desert,snow,rocky:rocky*(1-desert)*(1-snow)};let total=Object.values(w).reduce((a,b)=>a+b,0);for(let k in w)w[k]/=total;return w}
 function biomeAt(x,z){let w=biomeWeights(x,z);return Object.keys(w).reduce((a,b)=>w[b]>w[a]?b:a,'plains')}
 function terrainHeightForBiome(b,x,z){let broad=valueNoise(x+1200,z-700,58)*2-1,detail=valueNoise(x-300,z+100,15)*2-1,ridge=1-Math.abs(valueNoise(x+80,z-250,42)*2-1);if(b==='desert')return .15+Math.sin(x*.055+valueNoise(x,z,40)*3)*.8+Math.sin(z*.035)*.35+detail*.3;if(b==='forest')return .4+broad*2.6+detail*.55;if(b==='snow')return .3+Math.pow(Math.max(0,ridge),2.2)*13+broad*2+detail*.35;if(b==='rocky')return .25+Math.pow(Math.max(0,ridge),1.7)*8+broad*2.7+detail*.8;return .15+broad*1.7+detail*.35}
-function terrainHeight(x,z){let w=biomeWeights(x,z),h=0;for(let b in w)h+=terrainHeightForBiome(b,x,z)*w[b];return h}
+const caveDepressions=[];
+function terrainHeight(x,z){let w=biomeWeights(x,z),h=0;for(let b in w)h+=terrainHeightForBiome(b,x,z)*w[b];for(const c of caveDepressions){const d=Math.hypot(x-c.x,z-c.z);if(d<c.radius){const t=THREE.MathUtils.clamp(d/c.radius,0,1);h-=c.depth*(1-t*t*(3-2*t));}}return h}
+function refreshCaveTerrain(c){for(const chunk of world.values()){const mesh=chunk.group?.children?.[0];if(!mesh?.geometry?.attributes?.position)continue;const p=mesh.geometry.attributes.position,cx=chunk.cx,cz=chunk.cz;let changed=false;for(let i=0;i<p.count;i++){const wx=cx*24+p.getX(i),wz=cz*24+p.getZ(i);if(Math.hypot(wx-c.x,wz-c.z)<=c.radius+1){p.setY(i,terrainHeight(wx,wz));changed=true;}}if(changed){p.needsUpdate=true;mesh.geometry.computeVertexNormals();}}}
 
 function terrainColor(b){return ({plains:0x5e9b61,forest:0x477e4c,desert:0xc6b27a,snow:0xdce8e7,rocky:0x777f7b})[b]}
 function groundChunk(cx,cz){let key=cx+','+cz;if(world.has(key))return;let b=biomeAt(cx*24+12,cz*24+12),g=new THREE.Group(),segments=24,geo=new THREE.PlaneGeometry(24,24,segments,segments);geo.rotateX(-Math.PI/2);let pos=geo.attributes.position;for(let i=0;i<pos.count;i++){let wx=cx*24+pos.getX(i),wz=cz*24+pos.getZ(i);pos.setY(i,terrainHeight(wx,wz));}geo.computeVertexNormals();let colors=[];for(let i=0;i<pos.count;i++){let wx=cx*24+pos.getX(i),wz=cz*24+pos.getZ(i),w=biomeWeights(wx,wz),c=new THREE.Color(0x000000);for(let biome in w)c.add(new THREE.Color(terrainColor(biome)).multiplyScalar(w[biome]));colors.push(c.r,c.g,c.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));let mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true}));mesh.receiveShadow=true;mesh.castShadow=false;g.add(mesh);g.position.set(cx*24,0,cz*24);scene.add(g);world.set(key,{group:g,biome:b,cx,cz});if(cx===0&&cz===0)return;
@@ -204,30 +206,21 @@ function makeStructure(x,z){
 function caveEntrance(x,z,ancient=false){
  const surface=terrainHeight(x,z),g=new THREE.Group();
  const stoneMat=ancient?new THREE.MeshStandardMaterial({color:0x756d61,roughness:1}):materials.stone;
- // Entrance stones are arranged around an actual opening, not across the hole.
- const rimCount=ancient?12:9;
+ // Normal caves are broad, walk-in sinkholes: the surrounding terrain itself slopes
+ // down into the mouth. Ancient vaults keep their separate marked entrance.
+ if(!ancient){const depression={x,z,radius:8.2,depth:7.6};caveDepressions.push(depression);refreshCaveTerrain(depression);}
+ const rimCount=ancient?12:12;
  for(let i=0;i<rimCount;i++){
-  const a=i/rimCount*Math.PI*2,rockMesh=new THREE.Mesh(new THREE.IcosahedronGeometry(ancient?rand(.8,1.15):rand(.65,.95),0),stoneMat);
-  rockMesh.position.set(Math.cos(a)*(ancient?2.15:1.9),.12+rand(0,.3),Math.sin(a)*(ancient?1.85:1.65));rockMesh.scale.y=.7;rockMesh.castShadow=true;g.add(rockMesh);
+  const a=i/rimCount*Math.PI*2,rr=ancient?2.15:7.15,dx=Math.cos(a)*rr,dz=Math.sin(a)*rr;
+  const rockMesh=new THREE.Mesh(new THREE.IcosahedronGeometry(ancient?rand(.8,1.15):rand(.75,1.2),0),stoneMat);
+  rockMesh.position.set(dx,ancient?.12+rand(0,.3):terrainHeight(x+dx,z+dz)-surface+.12,ancient?Math.sin(a)*1.85:dz);rockMesh.scale.y=.7;rockMesh.castShadow=true;g.add(rockMesh);
  }
  if(ancient){
   for(let side of [-1,1]){let pillar=new THREE.Mesh(new THREE.BoxGeometry(.42,2.9,.48),stoneMat);pillar.position.set(side*1.7,1.25,-.15);g.add(pillar)}
   let lintel=new THREE.Mesh(new THREE.BoxGeometry(4.1,.5,.55),stoneMat);lintel.position.set(0,2.55,-.15);g.add(lintel);
  }
- const hole=new THREE.Mesh(new THREE.CircleGeometry(ancient?1.95:1.8,24),new THREE.MeshBasicMaterial({color:0x05090c,side:THREE.DoubleSide}));hole.rotation.x=-Math.PI/2;hole.position.y=.025;g.add(hole);
+ const hole=new THREE.Mesh(new THREE.CircleGeometry(ancient?1.95:2.25,32),new THREE.MeshBasicMaterial({color:0x05090c,side:THREE.DoubleSide}));hole.rotation.x=-Math.PI/2;hole.position.y=ancient?.025:-7.25;g.add(hole);
  g.position.set(x,surface,z);
- // Cut a steep, open funnel into the actual terrain mesh beneath the entrance.
- if(!ancient){
-  const chunkX=Math.floor(x/24),chunkZ=Math.floor(z/24),chunk=world.get(chunkX+','+chunkZ),ground=chunk?.group?.children?.[0];
-  if(ground?.geometry?.attributes?.position){
-   const p=ground.geometry.attributes.position,localX=x-chunkX*24,localZ=z-chunkZ*24;
-   for(let i=0;i<p.count;i++){
-    const dx=p.getX(i)-localX,dz=p.getZ(i)-localZ,r=Math.hypot(dx,dz);
-    if(r<2.65){const t=THREE.MathUtils.clamp(1-r/2.65,0,1);p.setY(i,Math.min(p.getY(i),surface-(.7+Math.pow(t,.72)*6.2)));}
-   }
-   p.needsUpdate=true;ground.geometry.computeVertexNormals();
-  }
- }
  scene.add(g);
  // A continuous curved tunnel and a hollow chamber are generated as separate, correctly
  // oriented interior surfaces. The chamber is wider for rare ancient vault caves.
@@ -283,14 +276,52 @@ function updateEnemyBar(e){
  const label=`${Math.max(0,Math.ceil(e.hp))} / ${e.max} HP`;ctx.strokeText(label,w/2,h/2+1);ctx.fillStyle='#fff';ctx.fillText(label,w/2,h/2+1);texture.needsUpdate=true;
  e.bar.sprite.visible=e.hp>0;
 }
-function makeMelon(x,z,boss=false){
- const g=new THREE.Group(),radius=boss?1.15:.78;
- // High-density surface makes weapon-shaped holes visible instead of disappearing between huge triangles.
- const body=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),watermelonMaterial);
- body.position.y=.8;body.scale.y=1.2;body.castShadow=true;body.receiveShadow=true;g.add(body);
- for(let s of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),materials.white);eye.position.set(s*.25,1.02,.65);g.add(eye)}
+const melonVariants=[
+ {id:'classic',name:'Classic',day:1,color:0x25a83e,accent:0x145c29,hp:5,speed:1.8,damage:9,scale:1,weight:34},
+ {id:'golden',name:'Golden',day:2,color:0xe6b52d,accent:0x9d6816,hp:9,speed:1.7,damage:12,scale:1.08,weight:10,glow:0.22},
+ {id:'frost',name:'Frost',day:4,color:0x8de5ed,accent:0x397eaa,hp:7,speed:2.15,damage:10,scale:1,weight:10},
+ {id:'toxic',name:'Toxic',day:6,color:0x82cf31,accent:0x315c19,hp:8,speed:1.9,damage:11,scale:1.04,weight:10,glow:0.4},
+ {id:'ember',name:'Ember',day:8,color:0xe45a28,accent:0x79251e,hp:10,speed:2.05,damage:13,scale:1.08,weight:9,glow:0.35},
+ {id:'shadow',name:'Shadow',day:10,color:0x393344,accent:0x17131f,hp:11,speed:2.45,damage:13,scale:1.02,weight:8},
+ {id:'brute',name:'Brute',day:12,color:0x9b5a3e,accent:0x593426,hp:20,speed:1.15,damage:20,scale:1.48,weight:7},
+ {id:'swift',name:'Swift',day:14,color:0xf0a7c9,accent:0x9c4f81,hp:5,speed:3.5,damage:8,scale:.82,weight:8},
+ {id:'crystal',name:'Crystal',day:16,color:0x9d8cff,accent:0x5141a5,hp:14,speed:1.65,damage:15,scale:1.12,weight:7,glow:0.28},
+ {id:'moss',name:'Moss',day:18,color:0x788d45,accent:0x344526,hp:12,speed:1.45,damage:14,scale:1.18,weight:8},
+ {id:'void',name:'Void',day:21,color:0x29264c,accent:0x9a55db,hp:17,speed:2.7,damage:18,scale:1.12,weight:6,glow:0.55},
+ {id:'royal',name:'Royal',day:24,color:0xd34a9d,accent:0xffd76a,hp:22,speed:2.1,damage:19,scale:1.22,weight:5,glow:0.25},
+ {id:'ancient',name:'Ancient',day:27,color:0x9d927b,accent:0xe2d3a5,hp:28,speed:1.8,damage:23,scale:1.35,weight:4},
+ {id:'prismatic',name:'Prismatic',day:30,color:0xffffff,accent:0x72eaff,hp:32,speed:2.8,damage:25,scale:1.3,weight:5,glow:0.65}
+];
+function chooseMelonVariant(){
+ const available=melonVariants.filter(v=>day>=v.day);
+ const total=available.reduce((n,v)=>n+v.weight,0);let roll=Math.random()*total;
+ for(const v of available){roll-=v.weight;if(roll<=0)return v;}
+ return available[0]||melonVariants[0];
+}
+function makeMelon(x,z,boss=false,variant=null){
+ const spec=boss?null:(variant||chooseMelonVariant());
+ const g=new THREE.Group(),radius=boss?1.15:.78*(spec?.scale||1);
+ let rindMat=watermelonMaterial;
+ if(spec){
+  rindMat=new THREE.MeshStandardMaterial({color:spec.color,roughness:.52,metalness:spec.id==='crystal'?.28:0,emissive:spec.color,emissiveIntensity:spec.glow||0});
+ }
+ const body=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),rindMat);
+ body.position.y=.8*(spec?.scale||1);body.scale.y=1.2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ // Variant-specific details make each type readable at a glance.
+ if(spec){
+  const accent=new THREE.MeshStandardMaterial({color:spec.accent,roughness:.58,emissive:spec.accent,emissiveIntensity:spec.glow?.45:0});
+  const addSpike=(angle,height=.42)=>{const spike=new THREE.Mesh(new THREE.ConeGeometry(.16*(spec.scale||1),height,5),accent);spike.position.set(Math.cos(angle)*radius*.72,.8*(spec.scale||1)+height*.36,Math.sin(angle)*radius*.72);spike.rotation.z=-Math.cos(angle)*.55;spike.rotation.x=Math.sin(angle)*.55;spike.castShadow=true;g.add(spike)};
+  if(['frost','crystal','void','ancient'].includes(spec.id)){for(let i=0;i<7;i++)addSpike(i*Math.PI*2/7,spec.id==='crystal'?.62:.42);}
+  if(spec.id==='brute'||spec.id==='ember'||spec.id==='royal'){for(let i=0;i<2;i++){const horn=new THREE.Mesh(new THREE.ConeGeometry(.18,.58,6),accent);horn.position.set(i?-.42:.42,1.45,.05);horn.rotation.z=i?-.48:.48;g.add(horn);}}
+  if(spec.id==='toxic'||spec.id==='moss'){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*.82,.075,6,18),accent);ring.rotation.x=Math.PI/2;ring.position.y=.58;g.add(ring);}
+  if(spec.id==='golden'||spec.id==='royal'){const crown=new THREE.Mesh(new THREE.ConeGeometry(.48,.34,6),accent);crown.position.y=1.72;g.add(crown);}
+  if(spec.id==='shadow'||spec.id==='void'){const aura=new THREE.Mesh(new THREE.TorusGeometry(radius*1.05,.035,5,24),accent);aura.rotation.x=Math.PI/2;aura.position.y=.22;g.add(aura);}
+  if(spec.id==='prismatic'){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius*1.08,.09,8,28),new THREE.MeshStandardMaterial({color:0x72eaff,emissive:0x3b9fff,emissiveIntensity:1.1}));ring.rotation.x=Math.PI/2;ring.position.y=.38;g.add(ring);}
+ }
+ const eyeMat=materials.white;
+ for(let side of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.1*(spec?.scale||1),8,6),eyeMat);eye.position.set(side*.25*(spec?.scale||1),1.02*(spec?.scale||1),.65*(spec?.scale||1));g.add(eye);}
  g.position.set(x,terrainHeight(x,z),z);const bar=makeEnemyBar();g.add(bar.sprite);scene.add(g);
- const enemy={mesh:g,body,baseGeometry:body.geometry.clone(),wounds:[],radius,hp:boss?16:5,max:boss?16:5,speed:boss?2.5:rand(1.5,2.2),damage:boss?18:9,boss,attack:0,phase:rand(0,6),bar,alive:true};
+ const hp=boss?16:(spec?.hp||5),enemy={mesh:g,body,baseGeometry:body.geometry.clone(),wounds:[],radius,hp,max:hp,speed:boss?2.5:(spec?.speed||rand(1.5,2.2)),damage:boss?18:(spec?.damage||9),boss,variant:spec?.id||'boss',variantName:spec?.name||'Overlord',attack:0,phase:rand(0,6),bar,alive:true};
  updateEnemyBar(enemy);enemies.push(enemy);
 }
 function drop(type,x,z){let m=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,0),type==='berry'?mat(0x8c4c9b):materials.wood);m.position.set(x,terrainHeight(x,z)+.35,z);scene.add(m);pickups.push({mesh:m,type})}
@@ -308,7 +339,49 @@ function placeBuild(){
  consumeItem(type,1);updateHotbar();if(inventoryOpen)renderInventory();say(type.toUpperCase()+' PLACED');
 }
 function collideBuildParts(){
- for(const p of buildParts){if(!p.mesh.parent||p.hp<=0||p.type==='decoration'||p.type==='floor'||p.type==='roof')continue;let c=new THREE.Vector3();p.mesh.getWorldPosition(c);let dx=player.pos.x-c.x,dz=player.pos.z-c.z;let [hx,hy,hz]=p.box||[.5,.5,.5];if(Math.abs(dx)<hx+.34&&Math.abs(dz)<hz+.34&&player.pos.y-1.5<c.y+hy&&player.pos.y+.1>c.y-hy){let ox=(hx+.36)-Math.abs(dx),oz=(hz+.36)-Math.abs(dz);if(ox<oz)player.pos.x=c.x+Math.sign(dx||1)*(hx+.37);else player.pos.z=c.z+Math.sign(dz||1)*(hz+.37);}}
+ // Player is a vertical capsule; shack walls, supports, furniture and placed
+ // building pieces are treated as oriented boxes so rotated pieces still block.
+ const feet=player.pos.y-1.72,head=player.pos.y+.08,playerRadius=.36;
+ for(const p of buildParts){
+  if(!p.mesh.parent||p.hp<=0||p.type==='decoration'||p.type==='floor'||p.type==='roof')continue;
+  const center=new THREE.Vector3();p.mesh.getWorldPosition(center);
+  const [hx,hy,hz]=p.box||[.5,.5,.5];
+  if(head<center.y-hy||feet>center.y+hy)continue;
+  const q=p.mesh.getWorldQuaternion(new THREE.Quaternion()).invert();
+  const local=new THREE.Vector3(player.pos.x-center.x,0,player.pos.z-center.z).applyQuaternion(q);
+  const px=hx+playerRadius,pz=hz+playerRadius;
+  if(Math.abs(local.x)>=px||Math.abs(local.z)>=pz)continue;
+  const pushX=px-Math.abs(local.x),pushZ=pz-Math.abs(local.z);
+  if(pushX<pushZ)local.x=Math.sign(local.x||1)*px;
+  else local.z=Math.sign(local.z||1)*pz;
+  const resolved=local.applyQuaternion(q);
+  player.pos.x=center.x+resolved.x;player.pos.z=center.z+resolved.z;
+ }
+}
+function collideWorldResources(){
+ // Trees block at the trunk (not their whole canopy); rocks and ore nodes
+ // block using their visible footprint. Vertical checks prevent collisions
+ // with deposits on a different cave/surface layer.
+ const feet=player.pos.y-1.72,head=player.pos.y+.08,playerRadius=.36;
+ for(const r of resources){
+  if(!r.mesh?.parent)continue;
+  const center=new THREE.Vector3();r.mesh.getWorldPosition(center);
+  let radius;
+  if(r.type==='wood'){
+   const name=(r.label||'').toLowerCase();
+   radius=name.includes('cactus')?.52:.43;
+   center.y+=name.includes('cactus')?1.15:1.15;
+  }else{
+   const box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere());
+   radius=Math.max(.48,Math.min(1.15,sphere.radius*.82));
+   center.y=sphere.center.y;
+  }
+  const verticalBottom=r.type==='wood'?terrainHeight(center.x,center.z):center.y-radius;
+  const verticalTop=r.type==='wood'?terrainHeight(center.x,center.z)+(r.label?.toLowerCase().includes('cactus')?2.4:2.5):center.y+radius;
+  if(head<verticalBottom||feet>verticalTop)continue;
+  const dx=player.pos.x-center.x,dz=player.pos.z-center.z,d=Math.hypot(dx,dz),min=playerRadius+radius;
+  if(d<min){const nx=d>1e-5?dx/d:1,nz=d>1e-5?dz/d:0;player.pos.x=center.x+nx*min;player.pos.z=center.z+nz*min;}
+ }
 }
 function hasInventorySpace(type,amount){let capacity=0;for(const s of [...slots,...bag])if(s&&s.type===type)capacity+=Math.max(0,STACK-s.count);else if(!s)capacity+=STACK;return capacity>=amount}
 function openChest(chest){activeChest=chest;chestOpen=true;$('chestPanel').style.display='flex';renderChest();if(locked)document.exitPointerLock?.()}
@@ -472,40 +545,42 @@ function interact(){
  for(let i=pickups.length-1;i>=0;i--){if(pickups[i].mesh.position.distanceTo(player.pos)<2.4){let type=pickups[i].type;addItem(type,1);scene.remove(pickups[i].mesh);pickups.splice(i,1);say('Picked up '+type);updateHotbar();return}}
  let chestNear=null,chestDist=2.8;for(let c of chests){let d=c.mesh.position.distanceTo(player.pos);if(d<chestDist){chestNear=c;chestDist=d}}if(chestNear){openChest(chestNear);return}
  let nearest=null,dist=Infinity;for(let s of structures){let d=Math.hypot(player.pos.x-s.x,player.pos.z-s.z);if(d<3.4&&d<dist){nearest=s;dist=d}}
- if(nearest){if(nearest.cave){activeCave=nearest;player.pos.set(nearest.x,nearest.floorY+1.72,nearest.roomZ+1.5);player.vy=0;insideCave=true;say(nearest.ancient?'An ancient vault... there may be treasure below.':'A hidden cavern. Explore the chamber, then return to the tunnel.');}else if(benchAvailable(nearest)){benchFound=true;openBench();}else say('The workbench has been destroyed.');return}
+ if(nearest){if(nearest.cave&&nearest.ancient){activeCave=nearest;player.pos.set(nearest.x,nearest.floorY+1.72,nearest.roomZ+1.5);player.vy=0;insideCave=true;say('An ancient vault... there may be treasure below.');}else if(!nearest.cave&&benchAvailable(nearest)){benchFound=true;openBench();}else if(!nearest.cave)say('The workbench has been destroyed.');return}
  say('Nothing nearby');
 }
 function updateInteractPrompt(){
  const el=$('interactPrompt');let prompt='';
  if(insideCave&&activeCave){if(activeCave.ancient&&!activeCave.looted&&activeCave.lootSpot&&player.pos.distanceTo(activeCave.lootSpot)<4)prompt='[E] Open ancient cache';else if(nearestCaveExit())prompt='[E] Leave cave';}
- else{let chestBest=2.8;for(const c of chests){let d=c.mesh.position.distanceTo(player.pos);if(d<chestBest){chestBest=d;prompt='[E] Open chest';}}let best=3.4;for(const s of structures){let d=Math.hypot(player.pos.x-s.x,player.pos.z-s.z);if(d<best&&d<chestBest){best=d;prompt=s.cave?(s.ancient?'[E] Explore ancient vault':'[E] Enter cave'):(benchAvailable(s)?'[E] Use workbench':'Shack damaged · workbench destroyed');}}}
+ else{let chestBest=2.8;for(const c of chests){let d=c.mesh.position.distanceTo(player.pos);if(d<chestBest){chestBest=d;prompt='[E] Open chest';}}let best=3.4;for(const s of structures){let d=Math.hypot(player.pos.x-s.x,player.pos.z-s.z);if(d<best&&d<chestBest){best=d;prompt=s.cave?(s.ancient?'[E] Explore ancient vault':''):(benchAvailable(s)?'[E] Use workbench':'Shack damaged · workbench destroyed');}}}
  el.textContent=prompt;el.style.display=prompt?'block':'none';
 }
 function updateTarget(){
  const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation),ray=new THREE.Ray(camera.position,dir);let found=null,best=7;
- for(const e of enemies){const center=e.body.getWorldPosition(new THREE.Vector3()),along=dir.dot(center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(center,new THREE.Vector3());if(closest.distanceTo(center)<e.radius+.35){best=along;found={label:e.boss?'Boss Melon':'Melon',hp:e.hp,max:e.max,color:e.boss?'#c34cdb':'#e35c55'};}}
+ for(const e of enemies){const center=e.body.getWorldPosition(new THREE.Vector3()),along=dir.dot(center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(center,new THREE.Vector3());if(closest.distanceTo(center)<e.radius+.35){best=along;found={label:e.boss?'Melon Overlord':(e.variantName+' Melon'),hp:e.hp,max:e.max,color:e.boss?'#c34cdb':(e.variant==='golden'?'#e6b52d':e.variant==='toxic'?'#82cf31':'#e35c55')};}}
  if(!found)for(const r of resources){if(!r.mesh.parent)continue;const box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere()),along=dir.dot(sphere.center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(sphere.center,new THREE.Vector3());if(closest.distanceTo(sphere.center)<=Math.max(.8,sphere.radius*.8)){best=along;found=r;}}
  if(!found)for(const p of buildParts){if(!p.mesh.parent||p.hp<=0)continue;const c=new THREE.Vector3();p.mesh.getWorldPosition(c);const along=dir.dot(c.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(c,new THREE.Vector3());if(closest.distanceTo(c)<Math.max(.8,(p.box?.[0]||.5))){best=along;found=p;}}
  if(found){$('target').style.display='block';$('targetName').textContent=found.label+' · '+Math.max(0,Math.ceil(found.hp))+'/'+found.max;$('targetFill').style.width=Math.max(0,found.hp/found.max*100)+'%';$('targetFill').style.background=found.color||'#e7bd58'}else $('target').style.display='none';
 }
 function damagePlayer(n){player.hp=Math.max(0,player.hp-n);$('hp').style.width=player.hp+'%';$('hpText').textContent=Math.ceil(player.hp)+' / 100';if(player.hp<=0){player.dead=true;$('death').style.display='flex';document.exitPointerLock?.()}}
-function spawnEnemy(){let a=rand(0,Math.PI*2),r=rand(18,25);makeMelon(player.pos.x+Math.cos(a)*r,player.pos.z+Math.sin(a)*r,day>=4&&Math.random()<.1)}
+function spawnEnemy(){let a=rand(0,Math.PI*2),r=rand(18,25),boss=day>=4&&Math.random()<.07;makeMelon(player.pos.x+Math.cos(a)*r,player.pos.z+Math.sin(a)*r,boss);if(!boss){const e=enemies[enemies.length-1];if(e&&e.variantName!=='Classic')say(e.variantName.toUpperCase()+' MELON SPOTTED!');}}
 const skyPalette={plains:0x8fc5d2,forest:0x789f9c,desert:0xe8b77d,snow:0xb9d6e8,rocky:0x969da8};
 const skyColor=new THREE.Color(),fogColor=new THREE.Color();
 function updateClock(dt){dayTime+=dt*.16;if(dayTime>=24){dayTime-=24;day++;say('DAY '+day+' — THE MELONS GROW BOLDER')}let night=dayTime>=19||dayTime<6,t=(Math.sin((dayTime-6)/24*Math.PI*2)+1)/2,biome=biomeAt(player.pos.x,player.pos.z),weights=biomeWeights(player.pos.x,player.pos.z);sun.intensity=.25+t*1.9;skyColor.set(0x000000);for(let bk in weights)skyColor.add(new THREE.Color(skyPalette[bk]).multiplyScalar(weights[bk]));if(night)skyColor.lerp(new THREE.Color(0x10182b),.88);else skyColor.lerp(new THREE.Color(0xf5b879),Math.max(0,1-t)*.42);scene.background.lerp(skyColor,Math.min(1,dt*1.8));fogColor.copy(scene.background);scene.fog.color.lerp(fogColor,Math.min(1,dt*2));$('day').innerHTML=`DAY ${day}<br><small>${String(Math.floor(dayTime)).padStart(2,'0')}:${String(Math.floor(dayTime%1*60)).padStart(2,'0')} · ${night?'MELON HOURS':biome.toUpperCase()}</small>`;spawnTimer-=dt;if(spawnTimer<=0){spawnTimer=night?Math.max(4,10-day*.5):16;if(night||day>=2)spawnEnemy()}}
 const clock=new THREE.Clock();
-function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(!player.dead){updateClock(dt);let cx=Math.floor(player.pos.x/24),cz=Math.floor(player.pos.z/24);for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++)groundChunk(x,z);for(let [k,v] of world){if(false){scene.remove(v.group);world.delete(k)}}let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0),moving=forward||side,sprint=keys.ShiftLeft&&player.stam>0&&moving,speed=sprint?8:5.2;if(sprint)player.stam=Math.max(0,player.stam-dt*22);else player.stam=Math.min(100,player.stam+dt*13);
+function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(!player.dead){updateClock(dt);let cx=Math.floor(player.pos.x/24),cz=Math.floor(player.pos.z/24);for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++)groundChunk(x,z);for(let [k,v] of world){if(false){scene.remove(v.group);world.delete(k)}}let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0),moving=forward||side,shiftHeld=!!(keys.ShiftLeft||keys.ShiftRight),sprint=shiftHeld&&!player.stamExhausted&&player.stam>0&&moving,speed=sprint?8:5.2;if(sprint){player.stam=Math.max(0,player.stam-dt*22);if(player.stam<=0){player.stam=0;player.stamExhausted=true;}}else if(!shiftHeld){player.stam=Math.min(100,player.stam+dt*13);if(player.stam>=20)player.stamExhausted=false;}
 if(moving){let v=new THREE.Vector3(side,0,-forward).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.pos.x+=v.x*speed*dt;player.pos.z+=v.z*speed*dt;}
+collideWorldResources();collideBuildParts();
+if(!insideCave){for(const cave of structures){if(!cave.cave||cave.ancient)continue;const dx=player.pos.x-cave.x,dz=player.pos.z-cave.z;if(Math.hypot(dx,dz)<2.35&&player.pos.y<cave.surface-3.8){activeCave=cave;player.pos.set(cave.x,cave.floorY+1.72,cave.roomZ+1.5);player.vy=0;player.onGround=true;insideCave=true;say('You descend into the cavern.');break;}}}
 let floorY,ceilingY;if(insideCave&&activeCave){let dx=player.pos.x-activeCave.x,dz=player.pos.z-activeCave.roomZ,dist=Math.hypot(dx,dz),limit=activeCave.roomRadius-1.4;if(dist>limit){player.pos.x=activeCave.x+dx/dist*limit;player.pos.z=activeCave.roomZ+dz/dist*limit;}floorY=activeCave.floorY+1.72;ceilingY=activeCave.surface-4.1;}else{floorY=terrainHeight(player.pos.x,player.pos.z)+1.72;ceilingY=Infinity;}
 // Stable vertical integration: grounded players follow gentle terrain changes; airborne players always integrate gravity.
 if(player.onGround&&player.vy<=0&&player.pos.y<=floorY+.18){player.pos.y=floorY;player.vy=0;}else{player.vy-=24*dt;player.pos.y+=player.vy*dt;if(player.vy<=0&&player.pos.y<=floorY){player.pos.y=floorY;player.vy=0;player.onGround=true}else player.onGround=false;}if(keys.Space&&player.onGround&&!inventoryOpen&&!benchOpen&&!chestOpen&&!player.dead){player.vy=8;player.onGround=false;}if(player.pos.y>ceilingY){player.pos.y=ceilingY;player.vy=Math.min(0,player.vy);}
-camera.position.copy(player.pos);camera.rotation.set(pitch,yaw,0);updatePlacementGhost();$('stam').style.width=player.stam+'%';collideBuildParts();for(let e of enemies){let to=player.pos.clone().sub(e.mesh.position);to.y=0;let d=to.length();if(d>1.45){to.normalize();e.mesh.position.addScaledVector(to,e.speed*dt);e.mesh.rotation.y=Math.atan2(to.x,to.z)}e.attack-=dt;if(e.attack<=0){let enemySurfaceY=terrainHeight(e.mesh.position.x,e.mesh.position.z),verticalGap=Math.abs((enemySurfaceY+.8)-player.pos.y),sameLayer=!insideCave&&verticalGap<2.35,nearPart=null,nearPartD=2.35;for(let p of buildParts){if(!p.mesh.parent||p.hp<=0||p.type==='decoration')continue;let c=new THREE.Vector3();p.mesh.getWorldPosition(c);let pd=Math.hypot(c.x-e.mesh.position.x,c.z-e.mesh.position.z);if(pd<nearPartD&&Math.abs(c.y-(enemySurfaceY+.7))<2.5){nearPart=p;nearPartD=pd}}if(nearPart){nearPart.hp-=e.boss?10:5;e.attack=1.25;if(nearPart.hp<=0){removeBuildMesh(nearPart);if(nearPart.chestData){for(const item of nearPart.chestData.storage)if(item)addItem(item.type,item.count);let ci=chests.indexOf(nearPart.chestData);if(ci>=0)chests.splice(ci,1)}buildParts.splice(buildParts.indexOf(nearPart),1);say('A MELON BROKE YOUR '+nearPart.label.toUpperCase())}}else if(d<1.65&&sameLayer){e.attack=1.1;damagePlayer(e.damage)}else e.attack=.35;}e.mesh.position.y=terrainHeight(e.mesh.position.x,e.mesh.position.z)+Math.abs(Math.sin(performance.now()*.004+e.phase))*.12}for(let i=effects.length-1;i>=0;i--){let fx=effects[i];fx.life-=dt;if(fx.kind==='juice'){fx.vel.y-=9*dt;fx.mesh.position.addScaledVector(fx.vel,dt);fx.mesh.scale.multiplyScalar(Math.max(.88,1-dt*.35));}if(fx.life<=0){scene.remove(fx.mesh);fx.mesh.geometry.dispose();fx.mesh.material.dispose();effects.splice(i,1)}else if(fx.kind==='tracer')fx.mesh.material.opacity=Math.max(0,fx.life/.075);}for(let p of pickups)p.mesh.rotation.y+=dt*1.5;updateInteractPrompt();updateTarget();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}$('hp').style.width=player.hp+'%';$('hpText').textContent=Math.ceil(player.hp)+' / 100'}renderer.render(scene,camera)}
+camera.position.copy(player.pos);camera.rotation.set(pitch,yaw,0);updatePlacementGhost();$('stam').style.width=player.stam+'%';$('stamText').textContent=Math.ceil(player.stam)+' / 100';$('stam').style.background=player.stamExhausted?'#e45c55':'#78c96b';for(let e of enemies){let to=player.pos.clone().sub(e.mesh.position);to.y=0;let d=to.length();if(d>1.45){to.normalize();e.mesh.position.addScaledVector(to,e.speed*dt);e.mesh.rotation.y=Math.atan2(to.x,to.z)}e.attack-=dt;if(e.attack<=0){let enemySurfaceY=terrainHeight(e.mesh.position.x,e.mesh.position.z),verticalGap=Math.abs((enemySurfaceY+.8)-player.pos.y),sameLayer=!insideCave&&verticalGap<2.35,nearPart=null,nearPartD=2.35;for(let p of buildParts){if(!p.mesh.parent||p.hp<=0||p.type==='decoration')continue;let c=new THREE.Vector3();p.mesh.getWorldPosition(c);let pd=Math.hypot(c.x-e.mesh.position.x,c.z-e.mesh.position.z);if(pd<nearPartD&&Math.abs(c.y-(enemySurfaceY+.7))<2.5){nearPart=p;nearPartD=pd}}if(nearPart){nearPart.hp-=e.boss?10:5;e.attack=1.25;if(nearPart.hp<=0){removeBuildMesh(nearPart);if(nearPart.chestData){for(const item of nearPart.chestData.storage)if(item)addItem(item.type,item.count);let ci=chests.indexOf(nearPart.chestData);if(ci>=0)chests.splice(ci,1)}buildParts.splice(buildParts.indexOf(nearPart),1);say('A MELON BROKE YOUR '+nearPart.label.toUpperCase())}}else if(d<1.65&&sameLayer){e.attack=1.1;damagePlayer(e.damage)}else e.attack=.35;}e.mesh.position.y=terrainHeight(e.mesh.position.x,e.mesh.position.z)+Math.abs(Math.sin(performance.now()*.004+e.phase))*.12}for(let i=effects.length-1;i>=0;i--){let fx=effects[i];fx.life-=dt;if(fx.kind==='juice'){fx.vel.y-=9*dt;fx.mesh.position.addScaledVector(fx.vel,dt);fx.mesh.scale.multiplyScalar(Math.max(.88,1-dt*.35));}if(fx.life<=0){scene.remove(fx.mesh);fx.mesh.geometry.dispose();fx.mesh.material.dispose();effects.splice(i,1)}else if(fx.kind==='tracer')fx.mesh.material.opacity=Math.max(0,fx.life/.075);}for(let p of pickups)p.mesh.rotation.y+=dt*1.5;updateInteractPrompt();updateTarget();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}$('hp').style.width=player.hp+'%';$('hpText').textContent=Math.ceil(player.hp)+' / 100'}renderer.render(scene,camera)}
 function startGame(){$('start').style.display='none';lockMouse();say('PATROL STARTED')}
 $('play').onclick=startGame;$('closeInv').onclick=()=>{inventoryOpen=false;returnCursorStack();$('inventory').style.display='none';lockMouse()};if(window.__melonStartRequested)startGame();
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;$('hint').textContent=locked?(buildSpecs[slots[selected]?.type]?'Holding a building piece · click to place, R rotate':'Explore, gather, and build your shelter.'):'Mouse unlocked — click the world to relock.'});
 document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch))}if(cursorStack&&inventoryOpen){let h=$('heldStack');h.style.left=(e.clientX+14)+'px';h.style.top=(e.clientY+14)+'px'}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'&&!e.repeat&&!player.dead&&!inventoryOpen&&!benchOpen&&player.onGround){player.vy=8.0;player.onGround=false}if(e.code==='KeyI'&&!e.repeat&&!chestOpen)openInv();if(e.code==='KeyE'&&!e.repeat)interact();if(e.code==='KeyR'&&!e.repeat&&buildSpecs[slots[selected]?.type])buildRotation+=Math.PI/2;if(e.code.startsWith('Digit')){let n=Number(e.code.slice(5))-1;if(n>=0&&n<9){selected=n;updateHotbar()}}if(e.code==='Escape'&&inventoryOpen){inventoryOpen=false;returnCursorStack();$('inventory').style.display='none';if(!benchOpen)lockMouse()}if(e.code==='Escape'&&benchOpen)closeBench();});
-document.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousedown',e=>{if(e.button!==0)return;if(inventoryOpen||benchOpen||chestOpen||player.dead)return;if(!locked&&$('start').style.display==='none')lockMouse();else if(locked)doAttack()});
+document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(player.stam>0)player.stamExhausted=false;}});document.addEventListener('mousedown',e=>{if(e.button!==0)return;if(inventoryOpen||benchOpen||chestOpen||player.dead)return;if(!locked&&$('start').style.display==='none')lockMouse();else if(locked)doAttack()});
 $('closeBench').onclick=closeBench;$('closeChest').onclick=closeChest;
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});updateHotbar();loop();
 </script></body></html>
