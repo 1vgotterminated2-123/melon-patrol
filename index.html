@@ -203,7 +203,63 @@ function makeStructure(x,z){
  for(let [a,b] of [[-2.7,-2.2],[2.7,-2.2]]){let torch=new THREE.Mesh(new THREE.BoxGeometry(.13,.55,.13),materials.wood);torch.position.set(a,2,b);g.add(torch);let flame=new THREE.Mesh(new THREE.IcosahedronGeometry(.16,0),new THREE.MeshStandardMaterial({color:0xffc36a,emissive:0xff8a32,emissiveIntensity:1.5}));flame.position.set(a,2.35,b);g.add(flame)}
  scene.add(g);let chest=makeChestMesh(x+1.75,gy,z+1.15,null);chest.storage[0]={type:'wood',name:'Wood',icon:'🪵',count:rand(4,9)|0};chest.storage[1]={type:'stone',name:'Stone',icon:'🪨',count:rand(3,7)|0};structures.push({mesh:g,x,z,table,benchParts:buildParts.filter(p=>p.type==='workbench').slice(-5),chest});
 }
+function cavePathInfo(cave,x,z){
+ let best=null;
+ for(const path of cave.paths||[]){for(let i=0;i<path.length-1;i++){
+  const a=path[i],b=path[i+1],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;
+  const t=THREE.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(len2||1),0,1),px=a.x+dx*t,pz=a.z+dz*t,dist=Math.hypot(x-px,z-pz);
+  if(!best||dist<best.dist)best={dist,x:px,z:pz,y:a.y+(b.y-a.y)*t,dx,dz};
+ }}
+ return best;
+}
 function caveEntrance(x,z,ancient=false){
+ if(!ancient){
+  const surface=terrainHeight(x,z),g=new THREE.Group(),rockMat=materials.stone;
+  // A narrow mouth leads directly into a connected, descending network. No sinkhole,
+  // teleport room, spherical chamber shell, or flat destination floor is created.
+  const paths=[
+   [[0,1.0,0],[0,-.2,2.4],[1,-3.0,5.2],[2,-5.7,9.0],[3,-6.4,14.0],[4,-6.8,20.0]],
+   [[3,-6.4,14],[0,-6.6,17],[-5,-7.2,19],[-10,-7.8,22],[-14,-8.0,26]],
+   [[3,-6.4,14],[7,-6.8,16],[11,-7.8,20],[14,-8.4,25]],
+   [[2,-5.7,9],[-2,-6.0,10],[-6,-6.8,8],[-10,-7.4,5],[-14,-7.8,7]],
+   [[-5,-7.2,19],[-7,-8.0,25],[-4,-8.5,30],[1,-8.8,33]]
+  ].map(line=>line.map(([ox,oy,oz])=>new THREE.Vector3(x+ox,surface+oy,z+oz)));
+  const cave={mesh:g,x,z,cave:true,ancient:false,surface,paths,roomRadius:18,depth:11};
+  // Tube interiors form the ceilings and walls of each passage. The player walks on
+  // the bottom of these tunnels; overlapping ends create open, connected junctions.
+  const tunnelMat=new THREE.MeshStandardMaterial({color:0x454b4b,roughness:1,side:THREE.BackSide});
+  for(const line of paths){
+   const curve=new THREE.CatmullRomCurve3(line);
+   const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,line.length*12),2.35,14,false),tunnelMat);
+   tube.frustumCulled=false;tube.receiveShadow=true;scene.add(tube);(cave.tunnels||(cave.tunnels=[])).push(tube);
+   // Rough stone ribs along the tunnel walls make the passages read as carved rock.
+   for(let i=2;i<line.length-1;i++){
+    const pt=line[i],rib=new THREE.Mesh(new THREE.TorusGeometry(2.22,.13,5,12),new THREE.MeshStandardMaterial({color:0x59605e,roughness:1}));
+    rib.position.copy(pt);rib.rotation.x=Math.PI/2;rib.scale.set(1,1,.9);scene.add(rib);(cave.ribs||(cave.ribs=[])).push(rib);
+   }
+  }
+  // A dark, narrow opening at the surface; the terrain itself is not cratered.
+  const mouth=new THREE.Mesh(new THREE.CircleGeometry(1.72,24),new THREE.MeshBasicMaterial({color:0x050708,side:THREE.DoubleSide}));
+  mouth.rotation.x=-Math.PI/2;mouth.position.set(x,surface+.035,z);scene.add(mouth);cave.mouth=mouth;
+  for(let i=0;i<9;i++){
+   const a=i/9*Math.PI*2,rr=1.9+rand(0,.45),rockMesh=new THREE.Mesh(new THREE.IcosahedronGeometry(rand(.45,.8),0),rockMat);
+   rockMesh.position.set(x+Math.cos(a)*rr,surface+rand(.05,.25),z+Math.sin(a)*rr);rockMesh.scale.y=.72;rockMesh.castShadow=true;scene.add(rockMesh);(cave.rim||(cave.rim=[])).push(rockMesh);
+  }
+  // Small lights mark deeper junctions without revealing the whole network from outside.
+  for(const pt of [paths[0][3],paths[0][5],paths[1][3],paths[2][3],paths[3][3],paths[4][3]]){
+   const light=new THREE.PointLight(0x75aeb0,.75,10);light.position.set(pt.x,pt.y-1.0,pt.z);scene.add(light);(cave.lights||(cave.lights=[])).push(light);
+  }
+  // Deposits are distributed along several branches, not around one central room.
+  const caveTypes=['stone','stone','stone','stone','stone','copper','copper','iron','iron','crystal','stone','copper','iron'];
+  caveTypes.forEach((type,i)=>{
+   const path=paths[(i%4)+1],seg=1+(i%Math.max(1,path.length-2)),a=path[seg],b=path[seg+1],t=.28+rand(0,.42),size=type==='stone'?rand(.65,.95):rand(.5,.76);
+   const mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(size,0),materials[type]||materials.stone);
+   mesh.position.set(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t-1.25,b.z===a.z?a.z:a.z+(b.z-a.z)*t);
+   mesh.scale.y=rand(.7,1);mesh.rotation.set(rand(0,1),rand(0,3),rand(0,1));mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+   resources.push({mesh,type,hp:type==='stone'?5:7,max:type==='stone'?5:7,x:mesh.position.x,z:mesh.position.z,label:(type[0].toUpperCase()+type.slice(1))+' cave deposit',caveRef:cave});
+  });
+  structures.push(cave);return;
+ }
  const surface=terrainHeight(x,z),g=new THREE.Group();
  const stoneMat=ancient?new THREE.MeshStandardMaterial({color:0x756d61,roughness:1}):materials.stone;
  // Normal caves are broad, walk-in sinkholes: the surrounding terrain itself slopes
@@ -321,7 +377,7 @@ function makeMelon(x,z,boss=false,variant=null,caveRef=null){
  }
  const eyeMat=materials.white;
  for(let side of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.1*(spec?.scale||1),8,6),eyeMat);eye.position.set(side*.25*(spec?.scale||1),1.02*(spec?.scale||1),.65*(spec?.scale||1));g.add(eye);}
- g.position.set(x,caveRef?caveRef.floorY:terrainHeight(x,z),z);const bar=makeEnemyBar();g.add(bar.sprite);scene.add(g);
+ g.position.set(x,caveRef&&!caveRef.ancient?(cavePathInfo(caveRef,x,z)?.y||caveRef.surface)-2.35:caveRef?.floorY??terrainHeight(x,z),z);const bar=makeEnemyBar();g.add(bar.sprite);scene.add(g);
  const hp=boss?16:(spec?.hp||5),enemy={mesh:g,body,baseGeometry:body.geometry.clone(),wounds:[],radius,hp,max:hp,speed:boss?2.5:(spec?.speed||rand(1.5,2.2)),damage:boss?18:(spec?.damage||9),boss,variant:spec?.id||'boss',variantName:spec?.name||'Overlord',caveRef,attack:0,phase:rand(0,6),bar,alive:true};
  updateEnemyBar(enemy);enemies.push(enemy);
 }
@@ -365,7 +421,7 @@ function collideWorldResources(){
  // with deposits on a different cave/surface layer.
  const feet=player.pos.y-1.72,head=player.pos.y+.08,playerRadius=.36;
  for(const r of resources){
-  if(!r.mesh?.parent)continue;
+  if(!r.mesh?.parent||(r.caveRef&&!insideCave))continue;
   const center=new THREE.Vector3();r.mesh.getWorldPosition(center);
   let radius;
   if(r.type==='wood'){
@@ -531,7 +587,7 @@ function killMelon(target){
 
 
 let insideCave=false,activeCave=null;
-function nearestCaveExit(){return activeCave&&Math.hypot(player.pos.x-activeCave.x,player.pos.z-(activeCave.z-10.5))<4.2}
+function nearestCaveExit(){return activeCave?.ancient&&Math.hypot(player.pos.x-activeCave.x,player.pos.z-(activeCave.z-10.5))<4.2}
 function interact(){
  if(insideCave){
   if(activeCave?.ancient&&!activeCave.looted&&activeCave.lootSpot&&player.pos.distanceTo(activeCave.lootSpot)<4){
@@ -541,7 +597,7 @@ function interact(){
    updateHotbar();say(`ANCIENT CACHE FOUND · ${rewards.gold} gold, ${rewards.crystal} crystal, ${rewards.iron} iron!`);return;
   }
   if(nearestCaveExit()){player.pos.set(activeCave.x,activeCave.surface+1.72,activeCave.z+2.6);player.vy=0;insideCave=false;activeCave=null;say('You climbed back to the surface.');return;}
-  say('Explore the chamber.');return;
+  say('Follow the tunnels deeper underground.');return;
  }
  for(let i=pickups.length-1;i>=0;i--){if(pickups[i].mesh.position.distanceTo(player.pos)<2.4){let type=pickups[i].type;addItem(type,1);scene.remove(pickups[i].mesh);pickups.splice(i,1);say('Picked up '+type);updateHotbar();return}}
  let chestNear=null,chestDist=2.8;for(let c of chests){let d=c.mesh.position.distanceTo(player.pos);if(d<chestDist){chestNear=c;chestDist=d}}if(chestNear){openChest(chestNear);return}
@@ -558,7 +614,7 @@ function updateInteractPrompt(){
 function updateTarget(){
  const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation),ray=new THREE.Ray(camera.position,dir);let found=null,best=7;
  for(const e of enemies){const center=e.body.getWorldPosition(new THREE.Vector3()),along=dir.dot(center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(center,new THREE.Vector3());if(closest.distanceTo(center)<e.radius+.35){best=along;found={label:e.boss?'Melon Overlord':(e.variantName+' Melon'),hp:e.hp,max:e.max,color:e.boss?'#c34cdb':(e.variant==='golden'?'#e6b52d':e.variant==='toxic'?'#82cf31':'#e35c55')};}}
- if(!found)for(const r of resources){if(!r.mesh.parent)continue;const box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere()),along=dir.dot(sphere.center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(sphere.center,new THREE.Vector3());if(closest.distanceTo(sphere.center)<=Math.max(.8,sphere.radius*.8)){best=along;found=r;}}
+ if(!found)for(const r of resources){if(!r.mesh.parent||r.caveRef&&!insideCave)continue;const box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere()),along=dir.dot(sphere.center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(sphere.center,new THREE.Vector3());if(closest.distanceTo(sphere.center)<=Math.max(.8,sphere.radius*.8)){best=along;found=r;}}
  if(!found)for(const p of buildParts){if(!p.mesh.parent||p.hp<=0)continue;const c=new THREE.Vector3();p.mesh.getWorldPosition(c);const along=dir.dot(c.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(c,new THREE.Vector3());if(closest.distanceTo(c)<Math.max(.8,(p.box?.[0]||.5))){best=along;found=p;}}
  if(found){$('target').style.display='block';$('targetName').textContent=found.label+' · '+Math.max(0,Math.ceil(found.hp))+'/'+found.max;$('targetFill').style.width=Math.max(0,found.hp/found.max*100)+'%';$('targetFill').style.background=found.color||'#e7bd58'}else $('target').style.display='none';
 }
@@ -566,8 +622,8 @@ function damagePlayer(n){player.hp=Math.max(0,player.hp-n);$('hp').style.width=p
 function spawnEnemy(){
  if(insideCave&&activeCave&&!activeCave.ancient){
   if(enemies.filter(e=>e.caveRef===activeCave&&e.mesh.parent).length>=3)return;
-  const a=rand(0,Math.PI*2),r=rand(5.2,Math.min(8.5,activeCave.roomRadius-2));
-  const x=activeCave.x+Math.cos(a)*r,z=activeCave.roomZ+Math.sin(a)*r;
+  const path=activeCave.paths[1+Math.floor(Math.random()*(activeCave.paths.length-1))],seg=1+Math.floor(Math.random()*(path.length-1)),a=path[Math.min(seg,path.length-1)];
+  const x=a.x+rand(-.5,.5),z=a.z+rand(-.5,.5);
   makeMelon(x,z,false,caveMelonVariant,activeCave);say('A CAVERN MELON STIRS IN THE DARK...');return;
  }
  let a=rand(0,Math.PI*2),r=rand(18,25),boss=day>=4&&Math.random()<.07;makeMelon(player.pos.x+Math.cos(a)*r,player.pos.z+Math.sin(a)*r,boss);if(!boss){const e=enemies[enemies.length-1];if(e&&e.variantName!=='Classic')say(e.variantName.toUpperCase()+' MELON SPOTTED!');}
@@ -580,16 +636,16 @@ const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);if(!player.dead){updateClock(dt);let cx=Math.floor(player.pos.x/24),cz=Math.floor(player.pos.z/24);for(let x=cx-2;x<=cx+2;x++)for(let z=cz-2;z<=cz+2;z++)groundChunk(x,z);for(let [k,v] of world){if(false){scene.remove(v.group);world.delete(k)}}let forward=(keys.KeyW?1:0)-(keys.KeyS?1:0),side=(keys.KeyD?1:0)-(keys.KeyA?1:0),moving=forward||side,shiftHeld=!!(keys.ShiftLeft||keys.ShiftRight),sprint=shiftHeld&&!player.stamExhausted&&player.stam>0&&moving,speed=sprint?8:5.2;if(sprint){player.stam=Math.max(0,player.stam-dt*22);if(player.stam<=0){player.stam=0;player.stamExhausted=true;}}else if(!shiftHeld){player.stam=Math.min(100,player.stam+dt*13);if(player.stam>=20)player.stamExhausted=false;}
 if(moving){let v=new THREE.Vector3(side,0,-forward).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);player.pos.x+=v.x*speed*dt;player.pos.z+=v.z*speed*dt;}
 collideWorldResources();collideBuildParts();
-if(!insideCave){for(const cave of structures){if(!cave.cave||cave.ancient)continue;const dx=player.pos.x-cave.x,dz=player.pos.z-cave.z;if(Math.hypot(dx,dz)<2.35&&player.pos.y<cave.surface-3.8){activeCave=cave;player.pos.set(cave.x,cave.floorY+1.72,cave.roomZ+1.5);player.vy=0;player.onGround=true;insideCave=true;say('You descend into the cavern.');break;}}}
+if(!insideCave){for(const cave of structures){if(!cave.cave||cave.ancient)continue;const dx=player.pos.x-cave.x,dz=player.pos.z-cave.z;if(Math.hypot(dx,dz)<1.55){activeCave=cave;const info=cavePathInfo(cave,player.pos.x,player.pos.z);player.pos.y=(info?.y||cave.surface)-2.35+1.72;player.pos.z=cave.z+1.6;player.vy=0;player.onGround=true;insideCave=true;say('You enter a winding cave system.');break;}}}
 if(insideCave&&activeCave&&!activeCave.ancient){
  caveSpawnTimer-=dt;
  const caveEnemyCount=enemies.filter(e=>e.caveRef===activeCave&&e.mesh.parent).length;
  if(caveSpawnTimer<=0&&caveEnemyCount<3){spawnEnemy();caveSpawnTimer=rand(20,30);}
 }else caveSpawnTimer= Math.min(caveSpawnTimer,8);
-let floorY,ceilingY;if(insideCave&&activeCave){let dx=player.pos.x-activeCave.x,dz=player.pos.z-activeCave.roomZ,dist=Math.hypot(dx,dz),limit=activeCave.roomRadius-1.4;if(dist>limit){player.pos.x=activeCave.x+dx/dist*limit;player.pos.z=activeCave.roomZ+dz/dist*limit;}floorY=activeCave.floorY+1.72;ceilingY=activeCave.surface-4.1;}else{floorY=terrainHeight(player.pos.x,player.pos.z)+1.72;ceilingY=Infinity;}
+if(insideCave&&activeCave&&!activeCave.ancient&&Math.hypot(player.pos.x-activeCave.x,player.pos.z-activeCave.z)<1.0&&player.pos.z<activeCave.z+1.0){insideCave=false;activeCave=null;player.pos.y=terrainHeight(player.pos.x,player.pos.z)+1.72;say('You emerge from the cave.');}let floorY,ceilingY;if(insideCave&&activeCave&&!activeCave.ancient){const info=cavePathInfo(activeCave,player.pos.x,player.pos.z);if(info){const maxOffset=1.45;if(info.dist>maxOffset){const f=(info.dist-maxOffset)/info.dist;player.pos.x+=(info.x-player.pos.x)*f;player.pos.z+=(info.z-player.pos.z)*f;}floorY=info.y-2.35+1.72;ceilingY=info.y+2.0;}else{floorY=activeCave.surface-2;ceilingY=activeCave.surface+1;}}else if(insideCave&&activeCave){floorY=activeCave.floorY+1.72;ceilingY=activeCave.surface-4.1;}else{floorY=terrainHeight(player.pos.x,player.pos.z)+1.72;ceilingY=Infinity;}
 // Stable vertical integration: grounded players follow gentle terrain changes; airborne players always integrate gravity.
 if(player.onGround&&player.vy<=0&&player.pos.y<=floorY+.18){player.pos.y=floorY;player.vy=0;}else{player.vy-=24*dt;player.pos.y+=player.vy*dt;if(player.vy<=0&&player.pos.y<=floorY){player.pos.y=floorY;player.vy=0;player.onGround=true}else player.onGround=false;}if(keys.Space&&player.onGround&&!inventoryOpen&&!benchOpen&&!chestOpen&&!player.dead){player.vy=8;player.onGround=false;}if(player.pos.y>ceilingY){player.pos.y=ceilingY;player.vy=Math.min(0,player.vy);}
-camera.position.copy(player.pos);camera.rotation.set(pitch,yaw,0);updatePlacementGhost();$('stam').style.width=player.stam+'%';$('stamText').textContent=Math.ceil(player.stam)+' / 100';$('stam').style.background=player.stamExhausted?'#e45c55':'#78c96b';for(let e of enemies){let to=player.pos.clone().sub(e.mesh.position);to.y=0;let d=to.length();if(d>1.45){to.normalize();e.mesh.position.addScaledVector(to,e.speed*dt);e.mesh.rotation.y=Math.atan2(to.x,to.z)}if(e.caveRef){const dx=e.mesh.position.x-e.caveRef.x,dz=e.mesh.position.z-e.caveRef.roomZ,dist=Math.hypot(dx,dz),lim=e.caveRef.roomRadius-1.2;if(dist>lim){e.mesh.position.x=e.caveRef.x+dx/dist*lim;e.mesh.position.z=e.caveRef.roomZ+dz/dist*lim;}}e.attack-=dt;if(e.attack<=0){let enemySurfaceY=e.caveRef?e.caveRef.floorY:terrainHeight(e.mesh.position.x,e.mesh.position.z),verticalGap=Math.abs((enemySurfaceY+.8)-player.pos.y),sameLayer=e.caveRef?(insideCave&&activeCave===e.caveRef&&verticalGap<2.35):(!insideCave&&verticalGap<2.35),nearPart=null,nearPartD=2.35;for(let p of buildParts){if(!p.mesh.parent||p.hp<=0||p.type==='decoration')continue;let c=new THREE.Vector3();p.mesh.getWorldPosition(c);let pd=Math.hypot(c.x-e.mesh.position.x,c.z-e.mesh.position.z);if(pd<nearPartD&&Math.abs(c.y-(enemySurfaceY+.7))<2.5){nearPart=p;nearPartD=pd}}if(nearPart){nearPart.hp-=e.boss?10:5;e.attack=1.25;if(nearPart.hp<=0){removeBuildMesh(nearPart);if(nearPart.chestData){for(const item of nearPart.chestData.storage)if(item)addItem(item.type,item.count);let ci=chests.indexOf(nearPart.chestData);if(ci>=0)chests.splice(ci,1)}buildParts.splice(buildParts.indexOf(nearPart),1);say('A MELON BROKE YOUR '+nearPart.label.toUpperCase())}}else if(d<1.65&&sameLayer){e.attack=1.1;damagePlayer(e.damage)}else e.attack=.35;}e.mesh.position.y=(e.caveRef?e.caveRef.floorY:terrainHeight(e.mesh.position.x,e.mesh.position.z))+Math.abs(Math.sin(performance.now()*.004+e.phase))*.12}for(let i=effects.length-1;i>=0;i--){let fx=effects[i];fx.life-=dt;if(fx.kind==='juice'){fx.vel.y-=9*dt;fx.mesh.position.addScaledVector(fx.vel,dt);fx.mesh.scale.multiplyScalar(Math.max(.88,1-dt*.35));}if(fx.life<=0){scene.remove(fx.mesh);fx.mesh.geometry.dispose();fx.mesh.material.dispose();effects.splice(i,1)}else if(fx.kind==='tracer')fx.mesh.material.opacity=Math.max(0,fx.life/.075);}for(let p of pickups)p.mesh.rotation.y+=dt*1.5;updateInteractPrompt();updateTarget();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}$('hp').style.width=player.hp+'%';$('hpText').textContent=Math.ceil(player.hp)+' / 100'}renderer.render(scene,camera)}
+camera.position.copy(player.pos);camera.rotation.set(pitch,yaw,0);updatePlacementGhost();$('stam').style.width=player.stam+'%';$('stamText').textContent=Math.ceil(player.stam)+' / 100';$('stam').style.background=player.stamExhausted?'#e45c55':'#78c96b';for(let e of enemies){let to=player.pos.clone().sub(e.mesh.position);to.y=0;let d=to.length();if(d>1.45){to.normalize();e.mesh.position.addScaledVector(to,e.speed*dt);e.mesh.rotation.y=Math.atan2(to.x,to.z)}if(e.caveRef&&!e.caveRef.ancient){const ci=cavePathInfo(e.caveRef,e.mesh.position.x,e.mesh.position.z);if(ci&&ci.dist>1.5){e.mesh.position.x+=(ci.x-e.mesh.position.x)*(ci.dist-1.5)/ci.dist;e.mesh.position.z+=(ci.z-e.mesh.position.z)*(ci.dist-1.5)/ci.dist;}}else if(e.caveRef?.ancient){const dx=e.mesh.position.x-e.caveRef.x,dz=e.mesh.position.z-e.caveRef.roomZ,dist=Math.hypot(dx,dz),lim=e.caveRef.roomRadius-1.2;if(dist>lim){e.mesh.position.x=e.caveRef.x+dx/dist*lim;e.mesh.position.z=e.caveRef.roomZ+dz/dist*lim;}}e.attack-=dt;if(e.attack<=0){let enemySurfaceY=e.caveRef&&!e.caveRef.ancient?(cavePathInfo(e.caveRef,e.mesh.position.x,e.mesh.position.z)?.y||e.caveRef.surface)-2.35:e.caveRef?.floorY??terrainHeight(e.mesh.position.x,e.mesh.position.z),verticalGap=Math.abs((enemySurfaceY+.8)-player.pos.y),sameLayer=e.caveRef?(insideCave&&activeCave===e.caveRef&&verticalGap<2.35):(!insideCave&&verticalGap<2.35),nearPart=null,nearPartD=2.35;for(let p of buildParts){if(!p.mesh.parent||p.hp<=0||p.type==='decoration')continue;let c=new THREE.Vector3();p.mesh.getWorldPosition(c);let pd=Math.hypot(c.x-e.mesh.position.x,c.z-e.mesh.position.z);if(pd<nearPartD&&Math.abs(c.y-(enemySurfaceY+.7))<2.5){nearPart=p;nearPartD=pd}}if(nearPart){nearPart.hp-=e.boss?10:5;e.attack=1.25;if(nearPart.hp<=0){removeBuildMesh(nearPart);if(nearPart.chestData){for(const item of nearPart.chestData.storage)if(item)addItem(item.type,item.count);let ci=chests.indexOf(nearPart.chestData);if(ci>=0)chests.splice(ci,1)}buildParts.splice(buildParts.indexOf(nearPart),1);say('A MELON BROKE YOUR '+nearPart.label.toUpperCase())}}else if(d<1.65&&sameLayer){e.attack=1.1;damagePlayer(e.damage)}else e.attack=.35;}e.mesh.position.y=(e.caveRef&&!e.caveRef.ancient?(cavePathInfo(e.caveRef,e.mesh.position.x,e.mesh.position.z)?.y||e.caveRef.surface)-2.35:e.caveRef?.floorY??terrainHeight(e.mesh.position.x,e.mesh.position.z))+Math.abs(Math.sin(performance.now()*.004+e.phase))*.12}for(let i=effects.length-1;i>=0;i--){let fx=effects[i];fx.life-=dt;if(fx.kind==='juice'){fx.vel.y-=9*dt;fx.mesh.position.addScaledVector(fx.vel,dt);fx.mesh.scale.multiplyScalar(Math.max(.88,1-dt*.35));}if(fx.life<=0){scene.remove(fx.mesh);fx.mesh.geometry.dispose();fx.mesh.material.dispose();effects.splice(i,1)}else if(fx.kind==='tracer')fx.mesh.material.opacity=Math.max(0,fx.life/.075);}for(let p of pickups)p.mesh.rotation.y+=dt*1.5;updateInteractPrompt();updateTarget();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}$('hp').style.width=player.hp+'%';$('hpText').textContent=Math.ceil(player.hp)+' / 100'}renderer.render(scene,camera)}
 function startGame(){$('start').style.display='none';lockMouse();say('PATROL STARTED')}
 $('play').onclick=startGame;$('closeInv').onclick=()=>{inventoryOpen=false;returnCursorStack();$('inventory').style.display='none';lockMouse()};if(window.__melonStartRequested)startGame();
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;$('hint').textContent=locked?(buildSpecs[slots[selected]?.type]?'Holding a building piece · click to place, R rotate':'Explore, gather, and build your shelter.'):'Mouse unlocked — click the world to relock.'});
