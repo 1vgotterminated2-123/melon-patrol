@@ -170,9 +170,33 @@ function caveEntrance(x,z,ancient=false){
  }
  structures.push({mesh:g,x,z,cave:true,ancient,surface,center,floorY,roomX:x,roomZ,tunnel,shell,floor,glow,crystals,chest,lootSpot,looted:false,roomRadius,depth});
 }
-function makeEnemyBar(){let c=document.createElement('canvas');c.width=160;c.height=38;let ctx=c.getContext('2d');let tex=new THREE.CanvasTexture(c),sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.scale.set(1.85,.44,1);sprite.position.set(0,2.5,0);return {sprite,canvas:c,ctx,texture:tex}}
-function updateEnemyBar(e){let b=e.bar,ctx=b.ctx,w=160,h=38;ctx.clearRect(0,0,w,h);ctx.fillStyle='#101719';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.strokeRect(1,1,w-2,h-2);ctx.fillStyle='#4a2525';ctx.fillRect(5,5,w-10,h-10);ctx.fillStyle=e.boss?'#c34cdb':'#e35c55';ctx.fillRect(5,5,(w-10)*Math.max(0,e.hp/e.max),h-10);ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#101010';ctx.strokeText(`${Math.max(0,Math.ceil(e.hp))} / ${e.max}`,w/2,h/2);ctx.fillStyle='#ffffff';ctx.fillText(`${Math.max(0,Math.ceil(e.hp))} / ${e.max}`,w/2,h/2);b.texture.needsUpdate=true}
-function makeMelon(x,z,boss=false){let g=new THREE.Group(),body=new THREE.Mesh(new THREE.IcosahedronGeometry(boss?1.15:.78,1),materials.red);body.position.y=.8;body.castShadow=true;g.add(body);for(let s of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.1,6,5),materials.white);eye.position.set(s*.25,1.02,.65);g.add(eye)}g.position.set(x,terrainHeight(x,z),z);let bar=makeEnemyBar();g.add(bar.sprite);scene.add(g);let enemy={mesh:g,body,baseGeometry:body.geometry.clone(),wounds:[],hp:boss?16:5,max:boss?16:5,speed:boss?2.5:rand(1.5,2.2),damage:boss?18:9,boss,attack:0,phase:rand(0,6),bar};updateEnemyBar(enemy);enemies.push(enemy)}
+function makeEnemyBar(){
+ const c=document.createElement('canvas');c.width=320;c.height=72;const ctx=c.getContext('2d');
+ const tex=new THREE.CanvasTexture(c);tex.minFilter=THREE.LinearFilter;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));
+ sprite.scale.set(2.55,.58,1);sprite.position.set(0,2.75,0);sprite.renderOrder=999;
+ return {sprite,canvas:c,ctx,texture:tex};
+}
+function updateEnemyBar(e){
+ if(!e.bar)return;const {ctx,texture}=e.bar,w=320,h=72,ratio=THREE.MathUtils.clamp(e.hp/e.max,0,1);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='rgba(8,13,15,.92)';ctx.beginPath();ctx.roundRect(2,2,w-4,h-4,13);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=4;ctx.stroke();
+ ctx.fillStyle='#3a2020';ctx.beginPath();ctx.roundRect(12,12,w-24,h-24,8);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.roundRect(12,12,w-24,h-24,8);ctx.clip();ctx.fillStyle=e.boss?'#c54be1':'#f04d43';ctx.fillRect(12,12,(w-24)*ratio,h-24);ctx.restore();
+ ctx.font='900 31px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='#101010';
+ const label=`${Math.max(0,Math.ceil(e.hp))} / ${e.max} HP`;ctx.strokeText(label,w/2,h/2+1);ctx.fillStyle='#fff';ctx.fillText(label,w/2,h/2+1);texture.needsUpdate=true;
+ e.bar.sprite.visible=e.hp>0;
+}
+function makeMelon(x,z,boss=false){
+ const g=new THREE.Group(),radius=boss?1.15:.78;
+ // High-density surface makes weapon-shaped holes visible instead of disappearing between huge triangles.
+ const body=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),materials.red);
+ body.position.y=.8;body.scale.y=1.2;body.castShadow=true;body.receiveShadow=true;g.add(body);
+ for(let s of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),materials.white);eye.position.set(s*.25,1.02,.65);g.add(eye)}
+ g.position.set(x,terrainHeight(x,z),z);const bar=makeEnemyBar();g.add(bar.sprite);scene.add(g);
+ const enemy={mesh:g,body,baseGeometry:body.geometry.clone(),wounds:[],radius,hp:boss?16:5,max:boss?16:5,speed:boss?2.5:rand(1.5,2.2),damage:boss?18:9,boss,attack:0,phase:rand(0,6),bar,alive:true};
+ updateEnemyBar(enemy);enemies.push(enemy);
+}
 function drop(type,x,z){let m=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,0),type==='berry'?mat(0x8c4c9b):materials.wood);m.position.set(x,terrainHeight(x,z)+.35,z);scene.add(m);pickups.push({mesh:m,type})}
 function updateHotbar(){$('hotbar').innerHTML=slots.map((s,i)=>`<div class="slot ${i===selected?'active':''}" data-slot="${i}"><em>${i===9?'0':i+1}</em>${s?s.icon:''}<small>${s&&s.count>1?s.count:''}</small></div>`).join('');$('hotbar').querySelectorAll('.slot').forEach(el=>el.onclick=()=>{selected=+el.dataset.slot;updateHotbar()})}
 function renderInventory(){$('invHotbar').innerHTML=bag.map((s,i)=>slotMarkup(s,i,'bag')).join('');$('items').innerHTML=slots.map((s,i)=>slotMarkup(s,i,'hot')).join('');wireSlotInteractions($('invHotbar'));wireSlotInteractions($('items'));updateHeldStack()}
@@ -211,8 +235,8 @@ function openBench(){benchOpen=true;$('workbench').style.display='flex';renderRe
 function closeBench(){benchOpen=false;$('workbench').style.display='none';if(!inventoryOpen&&!player.dead)lockMouse()}
 function lockMouse(){if(!inventoryOpen&&!benchOpen&&!player.dead)renderer.domElement.requestPointerLock?.()}
 function spawnJuice(point,normal,amount=9){
- const juiceMat=new THREE.MeshStandardMaterial({color:0xff5b43,roughness:.32,emissive:0x4a1008,emissiveIntensity:.22});
  for(let i=0;i<amount;i++){
+  const juiceMat=new THREE.MeshStandardMaterial({color:0xff5b43,roughness:.32,emissive:0x4a1008,emissiveIntensity:.22});
   const mesh=new THREE.Mesh(new THREE.SphereGeometry(rand(.035,.085),5,4),juiceMat);
   mesh.position.copy(point);scene.add(mesh);
   const n=normal.clone().add(new THREE.Vector3(rand(-.9,.9),rand(-.25,.9),rand(-.9,.9))).normalize();
@@ -220,39 +244,64 @@ function spawnJuice(point,normal,amount=9){
  }
 }
 function addWound(enemy,worldPoint,weapon,power){
- const body=enemy.body,local=body.worldToLocal(worldPoint.clone()),normal=local.clone().normalize();
- const tangent=new THREE.Vector3(0,1,0);if(Math.abs(normal.dot(tangent))>.92)tangent.set(1,0,0);
- tangent.cross(normal).normalize();const bitangent=normal.clone().cross(tangent).normalize();
- const radius=THREE.MathUtils.clamp(.10+power*.045,.13,enemy.boss?.43:.34);
- const wound={normal,tangent,bitangent,radius,weapon};enemy.wounds.push(wound);
- // Remove surface triangles in a weapon-shaped footprint, leaving a real opening in the melon mesh.
- const src=enemy.baseGeometry,positions=src.attributes.position,index=src.index;
- const kept=[];
- for(let i=0;i<index.count;i+=3){
-  const a=new THREE.Vector3().fromBufferAttribute(positions,index.getX(i));
-  const b=new THREE.Vector3().fromBufferAttribute(positions,index.getX(i+1));
-  const c=new THREE.Vector3().fromBufferAttribute(positions,index.getX(i+2));
-  const center=a.add(b).add(c).multiplyScalar(1/3),dir=center.clone().normalize();
-  const dot=dir.dot(normal);let remove=false;
+ const body=enemy.body,local=body.worldToLocal(worldPoint.clone()),normal=local.clone().normalize();local.copy(normal.clone().multiplyScalar(enemy.radius));
+ let tangent=new THREE.Vector3(0,1,0);if(Math.abs(normal.dot(tangent))>.9)tangent.set(1,0,0);tangent.cross(normal).normalize();const bitangent=normal.clone().cross(tangent).normalize();
+ const scale=THREE.MathUtils.clamp(.15+power*.075,.19,enemy.boss?.52:.43);
+ const add=(offsetU,offsetV,rx,ry,shape)=>enemy.wounds.push({normal:normal.clone(),tangent:tangent.clone(),bitangent:bitangent.clone(),offsetU,offsetV,rx,ry,shape,weapon});
+ if(weapon==='sword')add(0,0,scale*1.5,scale*.43,'slash');
+ else if(weapon==='axe')add(0,0,scale*1.08,scale*.92,'jagged');
+ else if(weapon==='shotgun'){
+  const r=scale*.48;add(-scale*.58,-scale*.12,r,r,'pellet');add(scale*.48,scale*.2,r,r,'pellet');add(scale*.02,-scale*.58,r,r,'pellet');add(scale*.12,scale*.62,r*.82,r*.82,'pellet');
+ }else add(0,0,scale,scale,'round');
+ // Rebuild from the untouched high-resolution surface so repeat hits always create additional visible wounds.
+ const src=enemy.baseGeometry,positions=src.attributes.position,index=src.index,kept=[];
+ const sourceIndices=index?Array.from({length:index.count},(_,i)=>index.getX(i)):Array.from({length:positions.count},(_,i)=>i);
+ for(let i=0;i<sourceIndices.length;i+=3){
+  const a=new THREE.Vector3().fromBufferAttribute(positions,sourceIndices[i]);
+  const b=new THREE.Vector3().fromBufferAttribute(positions,sourceIndices[i+1]);
+  const c=new THREE.Vector3().fromBufferAttribute(positions,sourceIndices[i+2]);
+  const center=a.add(b).add(c).multiplyScalar(1/3),dir=center.clone().normalize();let remove=false;
   for(const wound of enemy.wounds){
-   const dot=dir.dot(wound.normal);if(dot<=.68)continue;
+   const dot=dir.dot(wound.normal);if(dot<.78)continue;
    const delta=dir.clone().sub(wound.normal.clone().multiplyScalar(dot));
-   const nx=delta.dot(wound.tangent)*.78/wound.radius,ny=delta.dot(wound.bitangent)*.78/wound.radius;
-   let inside=false;
-   if(wound.weapon==='sword')inside=(nx*nx/2.5+ny*ny/.28)<1;
-   else if(wound.weapon==='axe')inside=(Math.abs(nx)<(1.05-Math.abs(ny)*.42)&&Math.abs(ny)<1);
-   else if(wound.weapon==='shotgun')inside=[[-.42,0],[.38,.18],[.05,-.42]].some(([ox,oy])=>((nx-ox)**2+(ny-oy)**2)<.22);
+   const u=delta.dot(wound.tangent)*enemy.radius-wound.offsetU,v=delta.dot(wound.bitangent)*enemy.radius-wound.offsetV;
+   const nx=u/wound.rx,ny=v/wound.ry;let inside=false;
+   if(wound.shape==='slash')inside=(nx*nx+ny*ny)<1;
+   else if(wound.shape==='jagged'){const edge=1-.16*Math.sin(Math.atan2(ny,nx)*5);inside=(nx*nx+ny*ny)<edge*edge;}
    else inside=(nx*nx+ny*ny)<1;
    if(inside){remove=true;break;}
   }
-  if(!remove)kept.push(index.getX(i),index.getX(i+1),index.getX(i+2));
+  if(!remove)kept.push(sourceIndices[i],sourceIndices[i+1],sourceIndices[i+2]);
  }
  const geo=src.clone();geo.setIndex(kept);geo.computeVertexNormals();body.geometry.dispose();body.geometry=geo;
- // Dark, inset flesh at the base of the missing piece makes the cavity visibly deep.
- const cavity=new THREE.Mesh(new THREE.CircleGeometry(radius*.72,weapon==='sword'?5:9),new THREE.MeshStandardMaterial({color:0x7c251e,roughness:.9,side:THREE.DoubleSide}));
- cavity.position.copy(normal.clone().multiplyScalar(.58));cavity.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal);cavity.position.addScaledVector(normal,-.035);body.add(cavity);
- const surface=body.localToWorld(local.clone());spawnJuice(surface,body.localToWorld(normal.clone()).sub(body.getWorldPosition(new THREE.Vector3())).normalize(),Math.min(22,7+power*3));
+ // Dark red inner flesh sits behind the opening, making the missing chunk read clearly from a distance.
+ const woundRecords=weapon==='shotgun'?enemy.wounds.slice(-4):enemy.wounds.slice(-1);
+ for(const w of woundRecords){
+  const cavity=new THREE.Mesh(new THREE.CircleGeometry(1,weapon==='axe'?7:18),new THREE.MeshStandardMaterial({color:weapon==='shotgun'?0x9d3028:0x762019,roughness:.95,side:THREE.DoubleSide,depthWrite:true}));
+  cavity.position.copy(w.normal.clone().multiplyScalar(enemy.radius*.79).add(w.tangent.clone().multiplyScalar(w.offsetU)).add(w.bitangent.clone().multiplyScalar(w.offsetV)));
+  cavity.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),w.normal);
+  cavity.scale.set(w.rx*.83,w.ry*.83,1);body.add(cavity);
+ }
+ const worldNormal=body.localToWorld(normal.clone()).sub(body.getWorldPosition(new THREE.Vector3())).normalize();
+ const surface=body.localToWorld(local.clone());spawnJuice(surface,worldNormal,Math.min(30,10+Math.round(power*5)));
 }
+function findMelonHit(origin,dir,range){
+ // Ellipsoid ray test: the slightly taller body is hittable at normal standing eye height,
+ // and the returned impact point is projected back onto the actual melon surface.
+ let best=null,bestT=range;
+ for(const e of enemies){
+  if(!e.alive||e.hp<=0||!e.mesh.parent)continue;
+  const center=e.body.getWorldPosition(new THREE.Vector3()),r=e.radius,verticalRadius=r*1.2;
+  const oc=new THREE.Vector3((origin.x-center.x)/r,(origin.y-center.y)/verticalRadius,(origin.z-center.z)/r);
+  const rd=new THREE.Vector3(dir.x/r,dir.y/verticalRadius,dir.z/r);
+  const a=rd.dot(rd),b=oc.dot(rd),c=oc.dot(oc)-1,disc=b*b-a*c;if(disc<0)continue;
+  let t=(-b-Math.sqrt(disc))/a;if(t<0)t=(-b+Math.sqrt(disc))/a;if(t<0||t>bestT)continue;
+  bestT=t;const raw=origin.clone().addScaledVector(dir,t),local=e.body.worldToLocal(raw.clone());
+  local.normalize().multiplyScalar(r);const surface=e.body.localToWorld(local.clone());best={enemy:e,point:surface};
+ }
+ return best;
+}
+
 function makeTracer(from,to,color=0xffe5a1){
  const delta=to.clone().sub(from),mesh=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,delta.length(),5),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
  mesh.position.copy(from).add(to).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());scene.add(mesh);effects.push({mesh,life:.075,kind:'tracer'});
@@ -262,25 +311,31 @@ function doAttack(){
  const weapon=slots[selected]?.type;
  if(buildSpecs[weapon]){lastAttack=Date.now();placeBuild();return;}
  const guns={pistol:{damage:4,range:34,cooldown:520,ammo:1,power:1.25},shotgun:{damage:7,range:19,cooldown:850,ammo:2,power:2.5},rifle:{damage:6,range:48,cooldown:720,ammo:1,power:1.7}};
- const gun=guns[weapon];
+ const gun=guns[weapon],origin=camera.position.clone(),dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation).normalize();
  if(gun){
   if(countItem('ammo')<gun.ammo){say('Out of ammo!');return;}
   lastAttack=Date.now();consumeItem('ammo',gun.ammo);updateHotbar();
-  const origin=camera.position.clone(),dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation),ray=new THREE.Raycaster(origin,dir,0,gun.range);
-  const hits=ray.intersectObjects(enemies.map(e=>e.body),false);let hit=hits[0],target=hit?enemies.find(e=>e.body===hit.object):null;
-  const end=hit?hit.point.clone():origin.clone().addScaledVector(dir,gun.range);makeTracer(origin,end,weapon==='shotgun'?0xff9c63:0xffe5a1);
-  if(target){const power=gun.power*(weapon==='shotgun'?rand(.8,1.2):1);target.hp-=gun.damage;addWound(target,hit.point,weapon,power);updateEnemyBar(target);say('MELON HIT · '+gun.damage+' DAMAGE');if(target.hp<=0)killMelon(target);}
+  const hit=findMelonHit(origin,dir,gun.range),end=hit?hit.point.clone():origin.clone().addScaledVector(dir,gun.range);
+  makeTracer(origin,end,weapon==='shotgun'?0xff9c63:0xffe5a1);
+  if(hit){const target=hit.enemy,power=gun.power*(weapon==='shotgun'?rand(.8,1.2):1);target.hp=Math.max(0,target.hp-gun.damage);addWound(target,hit.point,weapon,power);updateEnemyBar(target);say('MELON HIT · '+gun.damage+' DAMAGE');if(target.hp<=0)killMelon(target);}
   else say('SHOT FIRED');return;
  }
- lastAttack=Date.now();
- const origin=camera.position.clone(),dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation),ray=new THREE.Raycaster(origin,dir,0,4.8);
- const hits=ray.intersectObjects(enemies.map(e=>e.body),false);let target=hits.length?enemies.find(e=>e.body===hits[0].object):null;
- if(target){let hit=hits[0],dmg=weapon==='sword'?4:weapon==='axe'?3:weapon==='pickaxe'?2:1;target.hp-=dmg;addWound(target,hit.point,weapon||'hand',dmg);updateEnemyBar(target);say('SPLAT!');if(target.hp<=0)killMelon(target);return;}
+ lastAttack=Date.now();const hit=findMelonHit(origin,dir,5.2);
+ if(hit){const target=hit.enemy,dmg=weapon==='sword'?4:weapon==='axe'?3:weapon==='pickaxe'?2:1;target.hp=Math.max(0,target.hp-dmg);addWound(target,hit.point,weapon||'hand',dmg);updateEnemyBar(target);say('SPLAT! · '+dmg+' DAMAGE');if(target.hp<=0)killMelon(target);return;}
  let partHit=null,partDist=4.8;for(let p of buildParts){if(!p.mesh.parent||p.hp<=0||p.type==='decoration')continue;let center=new THREE.Vector3();p.mesh.getWorldPosition(center);let to=center.clone().sub(origin),d=to.length();if(d<partDist&&to.normalize().dot(dir)>.78){partHit=p;partDist=d}}
  if(partHit){let dmg=weapon==='axe'?9:weapon==='pickaxe'?6:4;partHit.hp=Math.max(0,partHit.hp-dmg);if(partHit.hp<=0){removeBuildMesh(partHit);if(partHit.chestData){for(const item of partHit.chestData.storage)if(item)addItem(item.type,item.count);let ci=chests.findIndex(c=>c===partHit.chestData);if(ci>=0)chests.splice(ci,1)}buildParts.splice(buildParts.indexOf(partHit),1);if(['wall','floor','roof','pillar'].includes(partHit.type))addItem('wood',1);else if(partHit.type==='chest')addItem('wood',2);updateHotbar();}return;}
- let hit=null,hitAlong=Infinity;const aimRay=new THREE.Ray(origin,dir);for(let r of resources){if(!r.mesh.parent)continue;let box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere()),along=dir.dot(sphere.center.clone().sub(origin));if(along<0||along>6.2)continue;let closest=aimRay.closestPointToPoint(sphere.center,new THREE.Vector3()),miss=closest.distanceTo(sphere.center);if(miss<=Math.max(.75,sphere.radius*.8)&&along<hitAlong){hit=r;hitAlong=along}}if(hit){let power=(hit.type==='wood'&&weapon==='axe')||(hit.type!=='wood'&&weapon==='pickaxe')?2:1;hit.hp=Math.max(0,hit.hp-power);if(hit.hp<=0){scene.remove(hit.mesh);resources.splice(resources.indexOf(hit),1);addItem(hit.type,hit.type==='wood'?3:2);updateHotbar();if(inventoryOpen)renderInventory()}}
+ let hitResource=null,hitAlong=Infinity;const aimRay=new THREE.Ray(origin,dir);for(let r of resources){if(!r.mesh.parent)continue;let box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere()),along=dir.dot(sphere.center.clone().sub(origin));if(along<0||along>6.2)continue;let closest=aimRay.closestPointToPoint(sphere.center,new THREE.Vector3()),miss=closest.distanceTo(sphere.center);if(miss<=Math.max(.75,sphere.radius*.8)&&along<hitAlong){hitResource=r;hitAlong=along}}if(hitResource){let power=(hitResource.type==='wood'&&weapon==='axe')||(hitResource.type!=='wood'&&weapon==='pickaxe')?2:1;hitResource.hp=Math.max(0,hitResource.hp-power);if(hitResource.hp<=0){scene.remove(hitResource.mesh);resources.splice(resources.indexOf(hitResource),1);addItem(hitResource.type,hitResource.type==='wood'?3:2);updateHotbar();if(inventoryOpen)renderInventory();}}
 }
-function killMelon(target){const pos=target.mesh.position.clone();scene.remove(target.mesh);const i=enemies.indexOf(target);if(i>=0)enemies.splice(i,1);addItem('berry',1);updateHotbar();if(target.boss){addItem('gold',5);say('MELON OVERLORD DEFEATED!')}}
+
+function killMelon(target){
+ if(!target||!target.alive)return;target.alive=false;target.hp=0;updateEnemyBar(target);
+ const pos=target.mesh.position.clone();spawnJuice(pos.clone().add(new THREE.Vector3(0,.9,0)),new THREE.Vector3(0,1,0),34);
+ scene.remove(target.mesh);const i=enemies.indexOf(target);if(i>=0)enemies.splice(i,1);
+ target.body.geometry.dispose();target.baseGeometry.dispose();target.bar.texture.dispose();
+ for(const child of [...target.body.children]){if(child.geometry)child.geometry.dispose();if(child.material&&child.material!==materials.red)child.material.dispose();}
+ addItem('berry',1);updateHotbar();if(target.boss){addItem('gold',5);say('MELON OVERLORD DEFEATED!')}else say('MELON DEFEATED!');
+}
+
 
 let insideCave=false,activeCave=null;
 function nearestCaveExit(){return activeCave&&Math.hypot(player.pos.x-activeCave.x,player.pos.z-(activeCave.z-10.5))<4.2}
@@ -309,7 +364,7 @@ function updateInteractPrompt(){
 }
 function updateTarget(){
  const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation),ray=new THREE.Ray(camera.position,dir);let found=null,best=7;
- for(const e of enemies){const center=e.mesh.position.clone().add(new THREE.Vector3(0,.9,0)),along=dir.dot(center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(center,new THREE.Vector3());if(closest.distanceTo(center)<1.15){best=along;found={label:e.boss?'Boss Melon':'Melon',hp:e.hp,max:e.max,color:e.boss?'#c34cdb':'#e35c55'};}}
+ for(const e of enemies){const center=e.body.getWorldPosition(new THREE.Vector3()),along=dir.dot(center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(center,new THREE.Vector3());if(closest.distanceTo(center)<e.radius+.35){best=along;found={label:e.boss?'Boss Melon':'Melon',hp:e.hp,max:e.max,color:e.boss?'#c34cdb':'#e35c55'};}}
  if(!found)for(const r of resources){if(!r.mesh.parent)continue;const box=new THREE.Box3().setFromObject(r.mesh),sphere=box.getBoundingSphere(new THREE.Sphere()),along=dir.dot(sphere.center.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(sphere.center,new THREE.Vector3());if(closest.distanceTo(sphere.center)<=Math.max(.8,sphere.radius*.8)){best=along;found=r;}}
  if(!found)for(const p of buildParts){if(!p.mesh.parent||p.hp<=0)continue;const c=new THREE.Vector3();p.mesh.getWorldPosition(c);const along=dir.dot(c.clone().sub(camera.position));if(along<=0||along>best)continue;const closest=ray.closestPointToPoint(c,new THREE.Vector3());if(closest.distanceTo(c)<Math.max(.8,(p.box?.[0]||.5))){best=along;found=p;}}
  if(found){$('target').style.display='block';$('targetName').textContent=found.label+' · '+Math.max(0,Math.ceil(found.hp))+'/'+found.max;$('targetFill').style.width=Math.max(0,found.hp/found.max*100)+'%';$('targetFill').style.background=found.color||'#e7bd58'}else $('target').style.display='none';
