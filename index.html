@@ -34,6 +34,40 @@
 #inventory,#workbench,#chestPanel{pointer-events:auto}.inv-layout{display:grid;grid-template-columns:1fr;gap:12px}.invslots{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}.invslot{position:relative;min-height:58px;padding:5px 2px;background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid #ffffff30;border-radius:5px;text-align:center;cursor:pointer;font-size:10px;user-select:none}.invslot:hover{border-color:#ffffffaa;background:#ffffff18}.invslot.selected{border-color:var(--gold);background:#ffd36a25;box-shadow:inset 0 0 0 1px #ffd36a55}.invslot b{display:block;font-size:21px}.invslot .qty{position:absolute;right:5px;bottom:3px;font-size:11px;font-weight:1000;text-shadow:0 2px 3px #000}.section{font-size:11px;letter-spacing:.13em;color:var(--gold);font-weight:1000;margin:12px 0 7px}.muted{color:#aebbb5;font-size:11px}.invslot.dragover{outline:2px solid var(--gold)}#craft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#craft button{min-height:52px;text-align:left;background:#d9bd78}#death{background:#061116e8;text-align:center}#death h1{font-size:48px;letter-spacing:.1em}
 @media(max-width:600px){#help{display:none}#bars{width:145px}#hint{font-size:10px;max-width:90vw;white-space:normal;text-align:center}#inventory .invslots{grid-template-columns:repeat(9,minmax(0,1fr))}.invslot{min-height:48px}}
 #chestGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.chestSlot{min-height:58px;background:#ffffff0c;border:1px solid #ffffff35;border-radius:5px;text-align:center;padding:5px;cursor:pointer;font-size:10px}.chestSlot b{display:block;font-size:20px}.build-note{color:#fff;font-size:11px;text-align:center;margin-top:8px}
+
+/* Unified UI skin: match the floating watermelon health bars everywhere. */
+:root{--gold:#f04d43;--panel:rgba(8,13,15,.94);--cream:#fff}
+#brand span{color:#f04d43}
+#bars .caption,#targetName{color:#fff;text-shadow:0 2px 3px #000;font-weight:900;letter-spacing:.04em}
+.bar{height:12px;border:2px solid rgba(255,255,255,.95);background:#3a2020;border-radius:9px;overflow:hidden;box-shadow:0 2px 5px #0009}
+#target .bar{height:12px;margin-top:5px}
+.fill{height:100%;border-radius:5px;background:#f04d43;transition:width .12s ease}
+#hp{background:#f04d43}#stam{background:#78c96b}
+#targetFill{background:#f04d43!important}
+#bars{width:205px;padding:9px 10px;background:rgba(8,13,15,.82);border:2px solid rgba(255,255,255,.9);border-radius:11px;box-shadow:0 3px 12px #0008}
+#target{width:210px;padding:8px 10px;background:rgba(8,13,15,.92);border:2px solid rgba(255,255,255,.95);border-radius:11px;box-shadow:0 3px 12px #0009;color:#fff}
+#hint,#interactPrompt{background:rgba(8,13,15,.92);border:2px solid rgba(255,255,255,.9);border-radius:10px;color:#fff;padding:8px 13px;box-shadow:0 3px 12px #0009}
+#interactPrompt{font-weight:900;font-size:14px}
+#toast{color:#fff;text-shadow:0 2px 4px #000,0 0 8px #000}
+.slot{background:rgba(8,13,15,.92);border:2px solid rgba(255,255,255,.82);border-radius:8px;color:#fff;box-shadow:0 3px 8px #0008}
+.slot.active{border-color:#f04d43;box-shadow:0 0 0 2px #0009,0 0 12px #f04d4380}
+#help{color:#fff;text-shadow:0 2px 4px #000}
+#inventory,#workbench,#chestPanel,#death{background:rgba(3,8,10,.78);backdrop-filter:blur(4px)}
+.panel,#inventory .panel{background:rgba(8,13,15,.96);color:#fff;border:2px solid rgba(255,255,255,.92);border-radius:12px;box-shadow:0 12px 40px #000c;text-shadow:0 1px 2px #0005}
+#inventory h2,#workbench h2,#chestPanel h2{color:#fff;font-size:19px;font-weight:1000;letter-spacing:.06em;text-transform:uppercase}
+#inventory .section,#inventory .muted,.muted{color:#e8eeee}
+.section{color:#fff;border-bottom:1px solid #ffffff35;padding-bottom:5px;letter-spacing:.1em}
+.invslots{gap:5px}
+.invslot,#inventory .invslot,.chestSlot{background:rgba(8,13,15,.92);border:2px solid rgba(255,255,255,.78);border-radius:8px;color:#fff;text-shadow:0 2px 3px #000;box-shadow:inset 0 0 0 1px #0006}
+.invslot:hover,.chestSlot:hover{background:#243438;border-color:#fff}
+.invslot.selected,#inventory .invslot.selected{border:2px solid #f04d43;background:#f04d432b;box-shadow:inset 0 0 0 1px #fff8,0 0 8px #f04d4366}
+.invslot b,.chestSlot b{filter:drop-shadow(0 2px 2px #000)}
+.invslot .qty,#inventory .invslot .qty{color:#fff}
+.invslot.dragover,#inventory .invslot.dragover{outline:2px solid #f04d43}
+#craft button,button{background:#f04d43;color:#fff;border:2px solid rgba(255,255,255,.85);border-radius:8px;box-shadow:0 2px 5px #0008;text-shadow:0 1px 2px #0005}
+#craft button:hover,button:hover{background:#ff665b}
+#heldStack{background:rgba(8,13,15,.96);border:2px solid #fff;border-radius:8px;color:#fff}
+#death h1{color:#fff}
 </style></head>
 <body>
 <div id="start"><div class="panel"><div style="font-size:11px;color:#ffd36a;font-weight:1000;letter-spacing:.28em">A VERY LARGE ISLAND. VERY VERY LARGE.</div><h1>MELON<br><span style="color:#ff706b">PATROL</span></h1><p>Explore an endless world of changing biomes, dig into caves, and search abandoned structures for a workbench. Crafting starts when you find one.</p><p class="muted">WASD move · Mouse look · Hold Space to jump · Click gather / attack / place · E interact · hold a build piece to place · R rotate · I inventory · 1–9 hotbar · Shift sprint · Esc unlock mouse</p><button id="play">START PATROL</button><p id="bootError" style="display:none;color:#ff9b91"></p></div></div>
@@ -51,6 +85,17 @@ const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setSize(inner
 scene.add(new THREE.HemisphereLight(0xd9efff,0x526342,1.45));const sun=new THREE.DirectionalLight(0xffe5b7,2);sun.position.set(-25,42,22);sun.castShadow=true;scene.add(sun);
 const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true});
 const materials={grass:mat(0x5e9b61),forest:mat(0x3f7949),sand:mat(0xc6b27a),snow:mat(0xdce8e7),stone:mat(0x858f8b),dirt:mat(0x927a55),bark:mat(0x76513a),leaf:mat(0x39794c),pine:mat(0x24533d),ore:mat(0x53616b),copper:mat(0xb96e43),iron:mat(0x9aa6ad),gold:mat(0xd9b54b),crystal:mat(0x5acbd0),wood:mat(0x9b6a3e),red:mat(0x26934c),stripe:mat(0x153f2e),white:mat(0xf4f0d8),eye:mat(0x171d20)};
+// Procedural watermelon rind: rich green with irregular dark-green longitudinal stripes.
+function makeWatermelonMaterial(){
+ const c=document.createElement('canvas');c.width=512;c.height=256;const ctx=c.getContext('2d');
+ ctx.fillStyle='#26934c';ctx.fillRect(0,0,c.width,c.height);
+ // Slightly lighter rind mottling keeps the green from looking flat.
+ for(let i=0;i<90;i++){let x=rand(0,512),y=rand(0,256);ctx.fillStyle=i%2?'rgba(125,190,87,.10)':'rgba(8,70,35,.08)';ctx.beginPath();ctx.ellipse(x,y,rand(3,13),rand(2,8),rand(0,Math.PI),0,Math.PI*2);ctx.fill()}
+ for(let band=0;band<9;band++){let base=band*512/9,width=rand(13,22);ctx.beginPath();for(let y=0;y<=256;y+=4){let x=base+Math.sin(y*.025+band*1.7)*5+Math.sin(y*.061+band)*2.2;if(y===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}for(let y=256;y>=0;y-=4){let x=base+width+Math.sin(y*.025+band*1.7)*5+Math.sin(y*.061+band)*2.2;if(y===256)ctx.lineTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.fillStyle='#123f2c';ctx.fill();}
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.wrapT=THREE.ClampToEdgeWrapping;tex.anisotropy=4;
+ return new THREE.MeshStandardMaterial({map:tex,color:0xffffff,roughness:.88});
+}
+const watermelonMaterial=makeWatermelonMaterial();
 const world=new Map(),resources=[],enemies=[],pickups=[],structures=[],buildParts=[],chests=[],effects=[];const player={pos:new THREE.Vector3(0,1.7,0),hp:100,stam:100,dead:false,vy:0,onGround:true};let yaw=0,pitch=0,locked=false,keys={},selected=0,dayTime=8,day=1,spawnTimer=8,lastAttack=0,toastTimer=0,inventoryOpen=false,benchFound=false,benchOpen=false,dragSource=null,clickSlot=null,buildRotation=0,chestOpen=false,activeChest=null;
 const slots=Array(9).fill(null),bag=Array(27).fill(null);let cursorStack=null,cursorOrigin=null;
 slots[0]={type:'hand',name:'Hand',icon:'✊',count:1};bag[0]={type:'berry',name:'Berry',icon:'🫐',count:2};
@@ -90,8 +135,9 @@ function groundChunk(cx,cz){let key=cx+','+cz;if(world.has(key))return;let b=bio
 let seed=hash2(cx,cz),count=5+Math.floor(seed*8);
 for(let i=0;i<count;i++){let x=cx*24+rand(1,23),z=cz*24+rand(1,23);if(Math.hypot(x-player.pos.x,z-player.pos.z)<5)continue;let local=biomeAt(x,z);if(local==='desert'){if(Math.random()<.42)cactus(x,z);else rock(x,z,'stone')}else if(local==='snow'){if(Math.random()<.42)tree(x,z,true);else rock(x,z,'iron')}else if(local==='rocky'){rock(x,z,Math.random()<.32?'copper':'stone')}else if(Math.random()< (local==='forest'?.78:.57))tree(x,z,local==='forest');else rock(x,z,Math.random()<.18?'copper':'stone')}
 if(seed>.965)makeStructure(cx*24+12,cz*24+12);
-// Caves are deliberately exceptional discoveries: roughly one in several hundred chunks.
-if(seed>.99955)caveEntrance(cx*24+rand(7,17),cz*24+rand(7,17),true);else if(seed>.9975)caveEntrance(cx*24+rand(7,17),cz*24+rand(7,17),false);
+// Ordinary cave mouths are now uncommon but discoverable (~3% of chunks).
+// Ancient vault caves remain much rarer (~0.15% of chunks) and keep their bonus loot.
+if(seed>.9985)caveEntrance(cx*24+rand(7,17),cz*24+rand(7,17),true);else if(seed>.97)caveEntrance(cx*24+rand(7,17),cz*24+rand(7,17),false);
 }
 function resourceBar(obj){const c=document.createElement('div');return c}
 function addResource(mesh,type,hp,x,z,label){mesh.position.y+=terrainHeight(x,z);scene.add(mesh);resources.push({mesh,type,hp,max:hp,x,z,label})}
@@ -190,7 +236,7 @@ function updateEnemyBar(e){
 function makeMelon(x,z,boss=false){
  const g=new THREE.Group(),radius=boss?1.15:.78;
  // High-density surface makes weapon-shaped holes visible instead of disappearing between huge triangles.
- const body=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),materials.red);
+ const body=new THREE.Mesh(new THREE.IcosahedronGeometry(radius,4),watermelonMaterial);
  body.position.y=.8;body.scale.y=1.2;body.castShadow=true;body.receiveShadow=true;g.add(body);
  for(let s of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),materials.white);eye.position.set(s*.25,1.02,.65);g.add(eye)}
  g.position.set(x,terrainHeight(x,z),z);const bar=makeEnemyBar();g.add(bar.sprite);scene.add(g);
